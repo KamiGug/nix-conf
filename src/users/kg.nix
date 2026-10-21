@@ -44,6 +44,7 @@
       "discord"
       "virtualbox"
       "caffeine"
+      "libreoffice"
     ];
   };
   home = {
