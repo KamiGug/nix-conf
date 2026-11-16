@@ -68,6 +68,7 @@ in {
     shellAbbrs = {
       ":q" = "exit";
       "sl" = "ls";
+      "zed" = "zeditor";
     };
   };
 }

@@ -1,0 +1,21 @@
+services:
+  {{ fullName }}:
+    container_name: {{ fullName }}
+    image: localhost/{{ fullName }}:latest
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      FORGEJO_RUNNER_URL: "{{ url }}"
+      FORGEJO_RUNNER_NAME: "{{ runner_name }}"
+    volumes:
+      - "{{ root }}/{{ fullName }}/data:/data"
+      - "/run/podman/podman.sock:/run/podman/podman.sock"
+      - "/etc/localtime:/etc/localtime:ro"
+{% if networks %}
+    networks:
+{% for network in networks %}
+      - "app-service-{{ network }}{{ postfix }}"
+{% endfor %}
+{% else %}
+    networks: []
+{% endif %}

@@ -1,0 +1,26 @@
+log:
+  level: info
+runner:
+  file: "/data/.runner"
+  capacity: {{ capacity }}
+  timeout: "{{ timeout }}"
+{% if labels %}
+  labels:
+{% for label in labels %}
+    - "{{ label }}"
+{% endfor %}
+{% else %}
+  labels: []
+{% endif %}
+cache:
+  enabled: true
+  dir: "/data/cache"
+  host: "{{ fullName }}"
+  port: 0
+  proxy_port: {{ cachePort }}
+container:
+  network: "{{ container_network }}"
+  privileged: false
+  docker_host: "{{ dockerHost }}"
+  valid_volumes: []
+  force_pull: false

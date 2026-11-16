@@ -1,0 +1,25 @@
+server:
+  listenAddress: ":80"
+  exposedAddress: "{{ exposedAddress }}"
+  stunPorts:
+    - {{ stunPort }}
+  logLevel: info
+  logFile: console
+  dataDir: "/var/lib/netbird/"
+  authSecret: "__AUTH_SECRET__"
+  auth:
+    issuer: "{{ exposedAddress }}/oauth2"
+    dashboardRedirectURIs:
+      - "{{ exposedAddress }}/nb-auth"
+      - "{{ exposedAddress }}/nb-silent-auth"
+    cliRedirectURIs:
+      - "http://localhost:53000/"
+{% if owner %}
+    owner:
+      email: "__OWNER_USER__"
+      password: "__OWNER_PASSWORD__"
+{% endif %}
+  store:
+    engine: postgres
+    dsn: "__POSTGRES_DSN__"
+    encryptionKey: "__STORE_ENCRYPTION_KEY__"

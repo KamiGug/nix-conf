@@ -86,3 +86,4 @@ homelab (plans/homelab.md): steps 0-5 implemented, images build, module evals
 [homelab] clear remaining deadnix/statix warnings in the services library
 [homelab] remove or integrate the unused src/lib/services/mkImmutableFile.nix
 [homelab] mark homelab steps done in plans/homelab.md and plans/README.md after verification
+stylix
