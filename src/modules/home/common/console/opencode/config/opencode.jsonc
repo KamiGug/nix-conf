@@ -10,9 +10,6 @@
     // ─────────────────────────────────────────────
     // Reading the repository is OK
     // But never read secrets
-    // (matching is last-rule-wins, denies after allow.
-    // secrets.nix is source code, not a secret, so it is
-    // treated like any other repo file and reads freely)
     // ─────────────────────────────────────────────
 
     "read": {
@@ -21,8 +18,8 @@
       "*.env": "deny",
       "*.env.*": "deny",
       "*.env.example": "allow",
-      "*.envrc": "deny",
-      "*.envrc.*": "deny",
+      "*.env.sample": "allow",
+      "*.envrc*": "allow",
 
       "*.pem": "deny",
       "*.key": "deny",
@@ -338,7 +335,8 @@
           "*.env": "ask",
           "*.env.*": "ask",
           "*.env.example": "allow",
-          "*.envrc": "ask",
+          "*.env.sample": "allow",
+          "*.envrc": "allow",
           "*.envrc.*": "ask",
 
           "*.pem": "ask",
@@ -379,7 +377,8 @@
           "*.env": "ask",
           "*.env.*": "ask",
           "*.env.example": "allow",
-          "*.envrc*": "ask",
+          "*.env.sample": "allow",
+          "*.envrc*": "allow",
           "*.pem*": "ask",
           "*.key*": "ask",
           "*.p12*": "ask",
@@ -428,8 +427,9 @@
           "*.env": "deny",
           "*.env.*": "deny",
           "*.env.example": "allow",
-          "*.envrc": "deny",
-          "*.envrc.*": "deny",
+          "*.env.sample": "allow",
+          "*.envrc": "allow",
+          "*.envrc.*": "allow",
 
           "*.pem": "deny",
           "*.key": "deny",
@@ -474,7 +474,8 @@
           "*.env": "deny",
           "*.env.*": "deny",
           "*.env.example": "allow",
-          "*.envrc*": "deny",
+          "*.env.sample": "allow",
+          "*.envrc*": "allow",
           "*.pem*": "deny",
           "*.key*": "deny",
           "*.p12*": "deny",
@@ -586,9 +587,8 @@
 
           "*.env": "deny",
           "*.env.*": "deny",
-          "*.env.example": "allow",
-          "*.envrc": "deny",
-          "*.envrc.*": "deny",
+          "*.denyenv.example": "allow",
+          "*.envrc*": "allow",
 
           "*.pem": "deny",
           "*.key": "deny",

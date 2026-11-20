@@ -1,0 +1,905 @@
+schemaVersion = 1
+
+monitorBarOverrides = []
+monitorDwindleOverrides = []
+monitorGapOverrides = []
+monitorNiriOverrides = []
+monitorOrientationOverrides = []
+
+[appearance]
+mode = "dark"
+
+[borders]
+enabled = true
+width = 5.0
+
+[borders.color]
+alpha = 1.0
+blue = 0.9793
+green = 1.0
+red = 0.0846
+
+[clipboard]
+historyEnabled = true
+maxItemBytes = 8388608
+maxItems = 200
+maxTotalBytes = 67108864
+
+[dwindle]
+defaultSplitRatio = 1.0
+moveToRootStable = true
+singleWindowFit = "fill"
+smartSplit = false
+splitWidthMultiplier = 1.0
+useGlobalGaps = true
+
+[focus]
+crossesMonitorAtEdge = false
+followsMouse = true
+followsWindowToMonitor = false
+lockModifier = "off"
+moveCrossesMonitorAtEdge = false
+moveMouseToFocusedWindow = false
+raiseOnMouseFocus = false
+
+[gaps]
+fullscreenUsesOuterGaps = false
+size = 16.0
+
+[gaps.outer]
+bottom = 0.0
+left = 0.0
+right = 0.0
+top = 0.0
+
+[general]
+animationsEnabled = true
+animationSpeed = 1.0
+defaultLayoutType = "niri"
+hotkeysEnabled = true
+hyperKeyModifiers = "Control+Option+Shift+Command"
+ipcEnabled = true
+preventSleepEnabled = false
+systemHyperTrigger = "None"
+updateChecksEnabled = true
+
+[gestures]
+fingerCount = 3
+invertDirection = true
+mouseMoveModifierKey = "option"
+mouseResizeModifierKey = "option"
+scrollEnabled = true
+scrollModifierKey = "optionShift"
+scrollSensitivity = 5.0
+trackpadScrollStyle = "snap"
+workspaceSwipeAxis = "vertical"
+workspaceSwipeEnabled = false
+workspaceSwipeFingerCount = 3
+
+[hiddenBar]
+enabled = false
+hiddenBundleIDs = []
+rehideIntervalSeconds = 5.0
+
+[mouseWarp]
+constrainToArrangement = false
+enabled = true
+margin = 1
+
+[niri]
+alwaysCenterSingleColumn = false
+centerFocusedColumn = "never"
+containerPrimarySpanPresets = [0.3333333333333333, 0.5, 0.6666666666666666]
+defaultContainerPrimarySpan = 0.5
+edgeGaps = true
+infiniteLoop = false
+moveWindowStacksIntoColumn = true
+singleWindowFit = "fill"
+visibleContainerCount = 2
+
+[overview]
+enabled = true
+invertScrollDirection = false
+matchFocusBorder = true
+mouseScrollSpeed = 1.0
+zoom = 1.0
+
+[overview.backdrop]
+alpha = 0.0
+blue = 0.08
+green = 0.05
+red = 0.05
+
+[overview.windowBorders]
+
+[overview.windowBorders.hovered]
+alpha = 1.0
+blue = 1.0
+green = 0.6
+red = 0.4
+
+[overview.windowBorders.normal]
+alpha = 0.5
+blue = 0.35
+green = 0.3
+red = 0.3
+
+[overview.windowBorders.selected]
+alpha = 1.0
+blue = 0.4
+green = 0.8
+red = 0.3
+
+[quakeTerminal]
+animationDuration = 0.2
+autoHide = false
+backgroundBlurRadius = 0
+backgroundEffect = "standardBlur"
+enabled = true
+heightPercent = 50.0
+monitorMode = "focusedWindow"
+opacity = 1.0
+position = "center"
+widthPercent = 50.0
+
+[routing]
+mode = "macOS"
+
+[scratchpads]
+
+[scratchpads.labels]
+1 = "term"
+
+[statusBar]
+showAppNames = false
+showWorkspaceName = false
+useWorkspaceId = false
+
+[workspaceBar]
+backgroundOpacity = 0.1
+deduplicateAppIcons = false
+enabled = true
+excludedBundleIDs = []
+height = 24.0
+hideEmptyWorkspaces = false
+hideInNativeFullscreen = false
+notchActiveZoneWidth = 180.0
+notchMode = "moveBelowMenuBar"
+position = "overlappingMenuBar"
+reserveLayoutSpace = false
+revealHoldMilliseconds = 200.0
+revealModifier = "off"
+showFloatingWindows = false
+showLabels = true
+systemStatsButton = false
+windowLevel = "popup"
+xOffset = 0.0
+yOffset = 0.0
+
+[workspaceBar.iconOverrides]
+
+[[appRules]]
+id = "EDF0BD57-6206-4608-854E-4ACF0E8E5D57"
+bundleId = "net.kovidgoyal.kitty"
+assignToWorkspace = "dev"
+initialContainerPrimarySpan = 0.5
+
+[[appRules]]
+id = "E8D0796F-0893-4151-88A7-543686E00011"
+bundleId = "dev.zed.Zed"
+assignToWorkspace = "dev"
+
+[[appRules]]
+id = "4CD7AFBB-3837-4874-BD07-4623AB3AF244"
+bundleId = "com.brave.Browser"
+assignToWorkspace = "web"
+
+[[appRules]]
+id = "3274C845-263C-4943-87E6-977CB726F854"
+bundleId = "com.discord.app"
+assignToWorkspace = "comms"
+
+[[appRules]]
+id = "86BC5280-84EB-45F4-8FD7-892243723CE1"
+bundleId = "org.keepassxc.KeePassXC"
+layout = "float"
+
+[[hotkeys]]
+id = "swapSplit"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleScratchpad.1"
+binding = "Option+K"
+
+[[hotkeys]]
+id = "assignFocusedWindowToScratchpad.1"
+binding = "Option+J"
+
+[[hotkeys]]
+id = "toggleScratchpad.2"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "assignFocusedWindowToScratchpad.2"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleScratchpad.3"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "assignFocusedWindowToScratchpad.3"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleScratchpad.4"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "assignFocusedWindowToScratchpad.4"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleScratchpad.5"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "assignFocusedWindowToScratchpad.5"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleScratchpad.6"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "assignFocusedWindowToScratchpad.6"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleScratchpad.7"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "assignFocusedWindowToScratchpad.7"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleScratchpad.8"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "assignFocusedWindowToScratchpad.8"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleScratchpad.9"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "assignFocusedWindowToScratchpad.9"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleScratchpad.10"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "assignFocusedWindowToScratchpad.10"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "switchWorkspace.0"
+binding = "Option+1"
+
+[[hotkeys]]
+id = "moveToWorkspace.0"
+binding = "Option+Shift+1"
+
+[[hotkeys]]
+id = "switchWorkspace.1"
+binding = "Option+2"
+
+[[hotkeys]]
+id = "moveToWorkspace.1"
+binding = "Option+Shift+2"
+
+[[hotkeys]]
+id = "switchWorkspace.2"
+binding = "Option+3"
+
+[[hotkeys]]
+id = "moveToWorkspace.2"
+binding = "Option+Shift+3"
+
+[[hotkeys]]
+id = "switchWorkspace.3"
+binding = "Option+4"
+
+[[hotkeys]]
+id = "moveToWorkspace.3"
+binding = "Option+Shift+4"
+
+[[hotkeys]]
+id = "switchWorkspace.4"
+binding = "Option+5"
+
+[[hotkeys]]
+id = "moveToWorkspace.4"
+binding = "Option+Shift+5"
+
+[[hotkeys]]
+id = "switchWorkspace.5"
+binding = "Option+6"
+
+[[hotkeys]]
+id = "moveToWorkspace.5"
+binding = "Option+Shift+6"
+
+[[hotkeys]]
+id = "switchWorkspace.6"
+binding = "Option+7"
+
+[[hotkeys]]
+id = "moveToWorkspace.6"
+binding = "Option+Shift+7"
+
+[[hotkeys]]
+id = "switchWorkspace.7"
+binding = "Option+8"
+
+[[hotkeys]]
+id = "moveToWorkspace.7"
+binding = "Option+Shift+8"
+
+[[hotkeys]]
+id = "switchWorkspace.8"
+binding = "Option+9"
+
+[[hotkeys]]
+id = "moveToWorkspace.8"
+binding = "Option+Shift+9"
+
+[[hotkeys]]
+id = "workspaceBackAndForth"
+binding = "Control+Option+Tab"
+
+[[hotkeys]]
+id = "switchWorkspace.next"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "switchWorkspace.previous"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focus.left"
+binding = "Option+Left Arrow"
+
+[[hotkeys]]
+id = "focus.down"
+binding = "Option+Down Arrow"
+
+[[hotkeys]]
+id = "focus.up"
+binding = "Option+Up Arrow"
+
+[[hotkeys]]
+id = "focus.right"
+binding = "Option+Right Arrow"
+
+[[hotkeys]]
+id = "focusPrevious"
+binding = "Option+Tab"
+
+[[hotkeys]]
+id = "focusDownOrLeft"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusUpOrRight"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowTop"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowBottom"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowDownOrTop"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowUpOrBottom"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowOrWorkspaceDown"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowOrWorkspaceUp"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "centerColumn"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "centerVisibleColumns"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWindowToWorkspaceUp"
+binding = "Control+Option+Shift+Up Arrow"
+
+[[hotkeys]]
+id = "moveWindowToWorkspaceDown"
+binding = "Control+Option+Shift+Down Arrow"
+
+[[hotkeys]]
+id = "moveColumnToWorkspaceUp"
+binding = "Control+Option+Shift+Page Up"
+
+[[hotkeys]]
+id = "moveColumnToWorkspaceDown"
+binding = "Control+Option+Shift+Page Down"
+
+[[hotkeys]]
+id = "moveColumnToWorkspace.0"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToWorkspace.1"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToWorkspace.2"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToWorkspace.3"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToWorkspace.4"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToWorkspace.5"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToWorkspace.6"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToWorkspace.7"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToWorkspace.8"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "move.left"
+binding = "Option+Shift+Left Arrow"
+
+[[hotkeys]]
+id = "move.down"
+binding = "Option+Shift+Down Arrow"
+
+[[hotkeys]]
+id = "move.up"
+binding = "Option+Shift+Up Arrow"
+
+[[hotkeys]]
+id = "move.right"
+binding = "Option+Shift+Right Arrow"
+
+[[hotkeys]]
+id = "moveWindowDown"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWindowUp"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWindowDownOrToWorkspaceDown"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWindowUpOrToWorkspaceUp"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "consumeWindowIntoColumn"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "expelWindowFromColumn"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusMonitorNext"
+binding = "Control+Command+Tab"
+
+[[hotkeys]]
+id = "focusMonitorPrevious"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusMonitorLast"
+binding = "Control+Command+Grave"
+
+[[hotkeys]]
+id = "moveWorkspaceToMonitor.left"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWorkspaceToMonitor.right"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWorkspaceToMonitor.up"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWorkspaceToMonitor.down"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWindowToMonitor.left"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWindowToMonitor.right"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWindowToMonitor.up"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveWindowToMonitor.down"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleFullscreen"
+binding = "Option+Return"
+
+[[hotkeys]]
+id = "toggleNativeFullscreen"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumn.left"
+binding = "Control+Option+Shift+Left Arrow"
+
+[[hotkeys]]
+id = "moveColumn.right"
+binding = "Control+Option+Shift+Right Arrow"
+
+[[hotkeys]]
+id = "moveColumn.up"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumn.down"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToFirst"
+binding = "Control+Option+Home"
+
+[[hotkeys]]
+id = "moveColumnToLast"
+binding = "Control+Option+End"
+
+[[hotkeys]]
+id = "toggleColumnTabbed"
+binding = "Option+T"
+
+[[hotkeys]]
+id = "focusColumnFirst"
+binding = "Option+Home"
+
+[[hotkeys]]
+id = "focusColumnLast"
+binding = "Option+End"
+
+[[hotkeys]]
+id = "focusColumn.0"
+binding = "Control+Option+1"
+
+[[hotkeys]]
+id = "focusColumn.1"
+binding = "Control+Option+2"
+
+[[hotkeys]]
+id = "focusColumn.2"
+binding = "Control+Option+3"
+
+[[hotkeys]]
+id = "focusColumn.3"
+binding = "Control+Option+4"
+
+[[hotkeys]]
+id = "focusColumn.4"
+binding = "Control+Option+5"
+
+[[hotkeys]]
+id = "focusColumn.5"
+binding = "Control+Option+6"
+
+[[hotkeys]]
+id = "focusColumn.6"
+binding = "Control+Option+7"
+
+[[hotkeys]]
+id = "focusColumn.7"
+binding = "Control+Option+8"
+
+[[hotkeys]]
+id = "focusColumn.8"
+binding = "Control+Option+9"
+
+[[hotkeys]]
+id = "focusWindowInColumn.1"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowInColumn.2"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowInColumn.3"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowInColumn.4"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowInColumn.5"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowInColumn.6"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowInColumn.7"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowInColumn.8"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "focusWindowInColumn.9"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToIndex.1"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToIndex.2"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToIndex.3"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToIndex.4"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToIndex.5"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToIndex.6"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToIndex.7"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToIndex.8"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "moveColumnToIndex.9"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "cycleSizeForward"
+binding = "Option+Period"
+
+[[hotkeys]]
+id = "cycleSizeBackward"
+binding = "Option+Comma"
+
+[[hotkeys]]
+id = "cycleWindowPrimarySpanForward"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "cycleWindowPrimarySpanBackward"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "cycleWindowSecondarySpanForward"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "cycleWindowSecondarySpanBackward"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleContainerFullPrimarySpan"
+binding = "Option+Shift+F"
+
+[[hotkeys]]
+id = "expandContainerToAvailablePrimarySpan"
+binding = "Control+Option+F"
+
+[[hotkeys]]
+id = "resetWindowSecondarySpan"
+binding = "Control+Option+R"
+
+[[hotkeys]]
+id = "setContainerPrimarySpan.decrease10Percent"
+binding = "Option+Minus"
+
+[[hotkeys]]
+id = "setContainerPrimarySpan.increase10Percent"
+binding = "Option+Equal"
+
+[[hotkeys]]
+id = "setWindowPrimarySpan.decrease10Percent"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "setWindowPrimarySpan.increase10Percent"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "setWindowSecondarySpan.decrease10Percent"
+binding = "Option+Shift+Minus"
+
+[[hotkeys]]
+id = "setWindowSecondarySpan.increase10Percent"
+binding = "Option+Shift+Equal"
+
+[[hotkeys]]
+id = "balanceSizes"
+binding = "Option+Shift+B"
+
+[[hotkeys]]
+id = "moveToRoot"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleSplit"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "resizeGrow.horizontal"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "resizeGrow.vertical"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "resizeShrink.horizontal"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "resizeShrink.vertical"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "resizeFocusedWindow.grow"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "resizeFocusedWindow.shrink"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "preselect.left"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "preselect.right"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "preselect.up"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "preselect.down"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "preselectClear"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "openCommandPalette"
+binding = "Control+Option+Space"
+
+[[hotkeys]]
+id = "raiseAllFloatingWindows"
+binding = "Option+Shift+R"
+
+[[hotkeys]]
+id = "rescueOffscreenWindows"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleFocusedWindowFloating"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "openMenuAnywhere"
+binding = "Control+Option+M"
+
+[[hotkeys]]
+id = "toggleWorkspaceBarVisibility"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleHiddenBarPanel"
+binding = "Unassigned"
+
+[[hotkeys]]
+id = "toggleQuakeTerminal"
+binding = "Option+Grave"
+
+[[hotkeys]]
+id = "toggleWorkspaceLayout"
+binding = "Option+Shift+L"
+
+[[hotkeys]]
+id = "toggleOverview"
+binding = "Option+Shift+O"
+
+[[hotkeys]]
+id = "toggleSystemStats"
+binding = "Unassigned"
+
+[[workspaces]]
+id = "9DF0003A-5123-4A19-850E-7CE3C0786354"
+name = "dev"
+layoutType = "niri"
+
+[workspaces.monitorAssignment]
+type = "main"
+
+[[workspaces]]
+id = "9313D360-9BB7-46A0-8490-EBB9F8FE794B"
+name = "web"
+layoutType = "niri"
+
+[workspaces.monitorAssignment]
+type = "main"
+
+[[workspaces]]
+id = "4F31C71B-8FA6-49D6-BD39-117F8BCE9D62"
+name = "comms"
+layoutType = "niri"
+
+[workspaces.monitorAssignment]
+type = "main"

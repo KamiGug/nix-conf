@@ -103,7 +103,12 @@
 
     apps.opencode.enable = true;
 
-    apps.hammerspoon = {enable = true;};
+    # hammerspoon runs without PaperWM; OmniWM handles tiling
+    apps.hammerspoon = {
+      enable = true;
+      paperWm.enable = true;
+    };
+    # apps.omniwm.enable = true;
     apps.ssh = {
       enable = true;
       privateKeys = [
