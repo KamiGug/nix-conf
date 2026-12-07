@@ -794,8 +794,8 @@
           "apiKey": "dummy"
         },
         "models": {
-          "qwen3.8-27b": {
-            "name": "Qwen3.8 27B"
+          "qwen4-35b-a3b": {
+            "name": "Qwen4 35B"
           }
         }
       }
