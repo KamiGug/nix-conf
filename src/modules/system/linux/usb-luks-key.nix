@@ -4,23 +4,18 @@
   config,
   ...
 }: let
-  # Create a udev rules package for the initrd
-  usbLuksKeyUdevRules = pkgs.runCommand "usb-luks-key-udev-rules" {} ''
-        mkdir -p $out/lib/udev/rules.d
-        cat > $out/lib/udev/rules.d/99-usb-luks-key.rules <<'EOF'
-    ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_LABEL}=="${config.usbLuksKey.label}", RUN+="/run/initrd/bin/usb-luks-key"
-    EOF
-  '';
+  cfg = config.usbLuksKey;
 
-  # Create a wrapper script that sets environment variables
-  usbLuksKeyScript = pkgs.writeScriptBin "usb-luks-key-wrapper" ''
-    #!/bin/sh
-    export USB_LUKS_LABEL="${config.usbLuksKey.label}"
-    export USB_LUKS_KEY_SUBDIR="${config.usbLuksKey.keyPath}"
-    export USB_LUKS_OUTPUT="${config.usbLuksKey.targetPath}"
-    export USB_LUKS_TIMEOUT="${toString config.usbLuksKey.timeout}"
-    exec ${pkgs.usb-luks-key-script}/bin/usb-luks-key
-  '';
+  # Empty means "all devices managed by the sops-backed luksKey module".
+  devices =
+    if cfg.devices != []
+    then cfg.devices
+    else lib.attrNames config.luksKey.devices;
+
+  testDevice =
+    if devices == []
+    then ""
+    else config.boot.initrd.luks.devices.${builtins.head devices}.device or "";
 in {
   options.usbLuksKey = {
     enable = lib.mkEnableOption "USB LUKS key fallback";
@@ -46,7 +41,10 @@ in {
     devices = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];
-      description = "LUKS device names (keys in luksKey.devices) to apply USB key to. Empty = all devices from luksKey.devices.";
+      description = ''
+        LUKS device names from boot.initrd.luks.devices to unlock with the USB
+        key. Empty means all devices from luksKey.devices.
+      '';
     };
 
     timeout = lib.mkOption {
@@ -54,35 +52,70 @@ in {
       default = 30;
       description = "Seconds to wait for USB device to appear";
     };
+
+    keyFileTimeout = lib.mkOption {
+      type = lib.types.int;
+      default = 5;
+      description = ''
+        Seconds passed to systemd-cryptsetup as keyfile-timeout. This also marks
+        the key file as optional, so a missing key does not fail the unit.
+      '';
+    };
+
+    fallbackToPassword = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Allow an interactive passphrase prompt when the USB key is missing or
+        does not unlock the device. Only used by the scripted (non-systemd)
+        stage 1; systemd stage 1 always falls back to a passphrase.
+      '';
+    };
   };
 
-  config = lib.mkIf config.usbLuksKey.enable {
-    # Add required kernel modules for USB storage and filesystems
-    boot.initrd.kernelModules = lib.mkMerge [
-      (config.boot.initrd.kernelModules or [])
-      ["usb_storage" "sd_mod" "vfat" "ext4" "f2fs"]
-    ];
+  config = lib.mkIf cfg.enable {
+    boot.initrd.kernelModules = ["xhci_pci" "usb_storage" "sd_mod" "vfat" "ext4" "f2fs" "exfat"];
 
-    # Install the script and udev rules into systemd initrd
-    boot.initrd.systemd.extraBin.usb-luks-key = usbLuksKeyScript;
-    boot.initrd.services.udev.packages = lib.mkMerge [
-      (config.boot.initrd.services.udev.packages or [])
-      [usbLuksKeyUdevRules]
-    ];
+    fileSystems = lib.mkIf (config.networking.hostName == "kknas") {
+      "/mnt/nas".options = lib.mkForce ["defaults" "nofail"];
+    };
 
-    # Add USB key as additional keyFile for selected devices
-    boot.initrd.luks.devices = lib.mapAttrs (name: cfg: {
-      keyFile =
-        if
-          lib.hasElement name (
-            if config.usbLuksKey.devices != []
-            then config.usbLuksKey.devices
-            else lib.attrNames config.luksKey.devices
-          )
-        then [cfg.keyFile] ++ [config.usbLuksKey.targetPath]
-        else [cfg.keyFile];
-      inherit (cfg) device;
-      inherit (cfg) fallbackToPassword;
-    }) (config.boot.initrd.luks.devices or {});
+    # The actual script is referenced by name from the service below. Nix does
+    # not track that textual reference, so add the package to the initrd
+    # explicitly. Without this the service fails with "not found" and the USB
+    # key is never read.
+    boot.initrd.systemd.storePaths = [pkgs.usb-luks-key-script pkgs.cryptsetup];
+
+    boot.initrd.systemd.services.usb-luks-key = {
+      description = "Load LUKS key from USB";
+      wantedBy = ["initrd.target"];
+      after = ["systemd-udevd.service" "systemd-modules-load.service"];
+      before = map (name: "systemd-cryptsetup@${name}.service") devices;
+      unitConfig.DefaultDependencies = false;
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      environment = {
+        USB_LUKS_LABEL = cfg.label;
+        USB_LUKS_KEY_SUBDIR = cfg.keyPath;
+        USB_LUKS_OUTPUT = cfg.targetPath;
+        USB_LUKS_TIMEOUT = toString cfg.timeout;
+        USB_LUKS_HOSTNAME = config.networking.hostName;
+        USB_LUKS_TEST_DEVICE = testDevice;
+      };
+      script = "${pkgs.usb-luks-key-script}/bin/usb-luks-key";
+    };
+
+    boot.initrd.luks.devices = lib.genAttrs devices (_name:
+      {
+        keyFile = lib.mkForce cfg.targetPath;
+      }
+      // lib.optionalAttrs config.boot.initrd.systemd.enable {
+        inherit (cfg) keyFileTimeout;
+      }
+      // lib.optionalAttrs (!config.boot.initrd.systemd.enable) {
+        inherit (cfg) fallbackToPassword;
+      });
   };
 }

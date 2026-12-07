@@ -19,7 +19,7 @@
       home = "/Users/kg";
       shell = pkgs.fish;
       # extraGroups = ["wheel" "networkmanager" "docker" "config-editor"];
-      # hashedPasswordFile = config.sops.secrets.kg-password.path;
+      # hashedPasswordFile = config.sops.secrets."users/kg/password_hash".path;
     };
 
     system.defaults.dock = {
@@ -111,10 +111,7 @@
     # apps.omniwm.enable = true;
     apps.ssh = {
       enable = true;
-      privateKeys = [
-        # "github-priv-key"
-        # "ananas-priv-key"
-      ];
+      privateKeys = {};
       hosts = {
         github = {
           host = "github.com";

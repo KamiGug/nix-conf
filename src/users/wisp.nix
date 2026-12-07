@@ -3,18 +3,23 @@
   ...
 }: {
   system = {
-    # config,
+    config,
     pkgs,
     ...
   }: {
     programs.fish.enable = true;
+
+    sops.secrets."user/wisp/password/password".neededForUsers = true;
+
+    users.mutableUsers = false;
+
     users.users.wisp = {
       isNormalUser = true;
       description = "peon";
       home = "/home/wisp";
       shell = pkgs.fish;
       extraGroups = ["wheel" "networkmanager" "docker" "config-editor"];
-      # hashedPasswordFile = config.sops.secrets.peon-password.path;
+      hashedPasswordFile = config.sops.secrets."user/wisp/password/password".path;
     };
   };
   home = {
@@ -54,10 +59,7 @@
 
     apps.ssh = {
       enable = true;
-      privateKeys = [
-        # "github-priv-key"
-        # "ananas-priv-key"
-      ];
+      privateKeys = {};
       hosts = {
         github = {
           host = "github.com";

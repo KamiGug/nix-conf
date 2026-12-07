@@ -18,11 +18,24 @@
       extraGroups =
         ["wheel" "networkmanager" "docker" "config-editor"]
         ++ ["video" "input" "render"]; # for sunshine
-      # hashedPasswordFile = config.sops.secrets.peon-password.path;
+      # hashedPasswordFile = config.sops.secrets."users/peon/password_hash".path;
+    };
+
+    sops.secrets = {
+      "host/kkbook/github/key".owner = "peon";
+      "ssh/private/kg-continabook/key".owner = "peon";
+      "ssh/private/kkbook/key".owner = "peon";
+      "ssh/private/kkedge/key".owner = "peon";
+      "ssh/private/kknas/key".owner = "peon";
+      "ssh/private/kkphone/key".owner = "peon";
+      "ssh/private/kkserv/key".owner = "peon";
+      "ssh/private/kktab/key".owner = "peon";
+      "ssh/private/kkworker/key".owner = "peon";
     };
   };
   home = {
     pkgs,
+    myLib,
     # config,
     # homeModules,
     ...
@@ -89,24 +102,68 @@
 
     apps.ssh = {
       enable = true;
-      privateKeys = [
-        # "github-priv-key"
-        # "ananas-priv-key"
-      ];
-      hosts = {
-        github = {
-          host = "github.com";
-          hostname = "github.com";
-          user = "git";
-          identityFile = "/home/peon/.ssh/github-priv-key";
+      privateKeys = {
+        "kg-continabook" = "ssh/private/kg-continabook/key";
+        "kkbook" = "ssh/private/kkbook/key";
+        "kkedge" = "ssh/private/kkedge/key";
+        "kknas" = "ssh/private/kknas/key";
+        "kkphone" = "ssh/private/kkphone/key";
+        "kkserv" = "ssh/private/kkserv/key";
+        "kktab" = "ssh/private/kktab/key";
+        "kkworker" = "ssh/private/kkworker/key";
+        "github-priv-key" = "host/kkbook/github/key";
+      };
+      hosts = myLib.ssh.mkHosts {
+        hosts = {
+          github = {
+            hostname = "github.com";
+            user = "git";
+            identityFile = "~/.ssh/github-priv-key";
+          };
+          "kg-continabook" = {
+            user = "kg";
+            port = 2122;
+            identityFile = "~/.ssh/kg-continabook";
+          };
+          kkbook = {
+            ips = ["192.168.3.100"];
+            user = "peon";
+            port = 2122;
+            identityFile = "~/.ssh/kkbook";
+          };
+          kkedge = {
+            user = "wisp";
+            port = 2122;
+            identityFile = "~/.ssh/kkedge";
+          };
+          kknas = {
+            ips = ["192.168.3.107"];
+            user = "wisp";
+            port = 2122;
+            identityFile = "~/.ssh/kknas";
+          };
+          kkphone = {
+            user = "peon";
+            port = 2122;
+            identityFile = "~/.ssh/kkphone";
+          };
+          kkserv = {
+            ips = ["192.168.3.5"];
+            user = "wisp";
+            port = 2122;
+            identityFile = "~/.ssh/kkserv";
+          };
+          kktab = {
+            user = "peon";
+            port = 2122;
+            identityFile = "~/.ssh/kktab";
+          };
+          kkworker = {
+            user = "wisp";
+            port = 2122;
+            identityFile = "~/.ssh/kkworker";
+          };
         };
-        # git-ananas = {
-        #   host = "git.ananas-project.dns-dynamic.net";
-        #   hostname = "git.ananas-project.dns-dynamic.net";
-        #   user = "git";
-        #   port = 22222;
-        #   identityFile = "/home/peon/.ssh/ananas-priv-key";
-        # };
       };
       sshfs.enable = true;
     };

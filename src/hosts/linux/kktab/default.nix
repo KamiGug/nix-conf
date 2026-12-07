@@ -40,6 +40,11 @@
   networking.networkmanager.enable = true;
   networking.hostName = "kktab";
 
+  my.sshd = {
+    enable = true;
+    authorizedKeys.peon = ["ssh/public/hosts/kktab"];
+  };
+
   services.libinput.enable = true;
 
   my.autoLogin = {
@@ -50,6 +55,4 @@
   # environment.plasma6.excludePackages = with pkgs.kdePackages; [
   #   konsole
   # ];
-
-  system.stateVersion = "25.11";
 }
