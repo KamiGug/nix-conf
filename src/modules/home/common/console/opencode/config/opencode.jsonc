@@ -1,88 +1,75 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "permission": {
+  "permissions": [
     // ─────────────────────────────────────────────
     // Default: require approval for everything
     // ─────────────────────────────────────────────
-
-    "*": "ask",
+    { "action": "*", "resource": "*", "effect": "ask" },
 
     // ─────────────────────────────────────────────
     // Reading the repository is OK
     // But never read secrets
     // ─────────────────────────────────────────────
+    { "action": "read", "resource": "*", "effect": "allow" },
 
-    "read": {
-      "*": "allow",
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "read", "resource": "*.env.sample", "effect": "allow" },
+    { "action": "read", "resource": "*.envrc*", "effect": "allow" },
 
-      "*.env": "deny",
-      "*.env.*": "deny",
-      "*.env.example": "allow",
-      "*.env.sample": "allow",
-      "*.envrc*": "allow",
+    { "action": "read", "resource": "*.pem", "effect": "deny" },
+    { "action": "read", "resource": "*.key", "effect": "deny" },
+    { "action": "read", "resource": "*.p12", "effect": "deny" },
+    { "action": "read", "resource": "*.pfx", "effect": "deny" },
+    { "action": "read", "resource": "*.kdbx", "effect": "deny" },
 
-      "*.pem": "deny",
-      "*.key": "deny",
-      "*.p12": "deny",
-      "*.pfx": "deny",
-      "*.kdbx": "deny",
+    { "action": "read", "resource": "*id_rsa*", "effect": "deny" },
+    { "action": "read", "resource": "*id_ed25519*", "effect": "deny" },
+    { "action": "read", "resource": "*id_ecdsa*", "effect": "deny" },
+    { "action": "read", "resource": "*id_dsa*", "effect": "deny" },
+    { "action": "read", "resource": "*.netrc", "effect": "deny" },
+    { "action": "read", "resource": "*.pgpass", "effect": "deny" },
+    { "action": "read", "resource": "*.npmrc", "effect": "deny" },
+    { "action": "read", "resource": "*.pypirc", "effect": "deny" },
 
-      "*id_rsa*": "deny",
-      "*id_ed25519*": "deny",
-      "*id_ecdsa*": "deny",
-      "*id_dsa*": "deny",
-      "*.netrc": "deny",
-      "*.pgpass": "deny",
-      "*.npmrc": "deny",
-      "*.pypirc": "deny",
+    { "action": "read", "resource": "*secrets*", "effect": "deny" },
+    { "action": "read", "resource": "*secrets*.nix", "effect": "allow" },
+    { "action": "read", "resource": "*sops*", "effect": "deny" },
 
-      "*secrets*": "deny",
-      "*secrets*.nix": "allow",
-      "*sops*": "deny"
-    },
-
-    "glob": "allow",
-    "grep": "allow",
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
 
     // ─────────────────────────────────────────────
     // Skills checked into the repo are trusted
     // ─────────────────────────────────────────────
-
-    "skill": "allow",
+    { "action": "skill", "resource": "*", "effect": "allow" },
 
     // ─────────────────────────────────────────────
-    // In-session bookkeeping and read-only helpers:
-    // no filesystem or state changes.
+    // In-session helpers: no filesystem or state changes.
+    // (V1 todowrite/lsp permission actions have no V2 equivalent.)
     // ─────────────────────────────────────────────
-
-    "todowrite": "allow",
-    "question": "allow",
-    "lsp": "allow",
+    { "action": "question", "resource": "*", "effect": "allow" },
 
     // ─────────────────────────────────────────────
     // Subagents: the read-only `explore` agent may be
     // launched without approval. Everything else asks
     // (the subagent's own tool calls are still gated).
     // ─────────────────────────────────────────────
-
-    "task": {
-      "explore": "allow",
-      "*": "ask"
-    },
+    { "action": "subagent", "resource": "*", "effect": "ask" },
+    { "action": "subagent", "resource": "explore", "effect": "allow" },
 
     // ─────────────────────────────────────────────
     // Web access
     // ─────────────────────────────────────────────
-
-    "webfetch": "allow",
-    "websearch": "allow",
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "websearch", "resource": "*", "effect": "allow" },
 
     // ─────────────────────────────────────────────
     // Every modification requires approval
     // edit covers edit/write/patch
     // ─────────────────────────────────────────────
-
-    "edit": "ask",
+    { "action": "edit", "resource": "*", "effect": "ask" },
 
     // ─────────────────────────────────────────────
     // Shell commands require approval. Matching is
@@ -90,714 +77,584 @@
     // hardening rules at the end turn anything that can
     // change state back into `ask`.
     // ─────────────────────────────────────────────
+    { "action": "shell", "resource": "*", "effect": "ask" },
 
-    "bash": {
-      "*": "ask",
+    // listing / metadata
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "tree *", "effect": "allow" },
+    { "action": "shell", "resource": "eza *", "effect": "allow" },
+    { "action": "shell", "resource": "fd *", "effect": "allow" },
+    { "action": "shell", "resource": "find *", "effect": "allow" },
+    { "action": "shell", "resource": "file *", "effect": "allow" },
+    { "action": "shell", "resource": "stat *", "effect": "allow" },
+    { "action": "shell", "resource": "realpath *", "effect": "allow" },
+    { "action": "shell", "resource": "readlink *", "effect": "allow" },
+    { "action": "shell", "resource": "dirname *", "effect": "allow" },
+    { "action": "shell", "resource": "basename *", "effect": "allow" },
 
-      // ─────────────────────────────────────────────
-      // Read-only inspection runs without approval.
-      // Risky flags, shell redirection and secret paths
-      // are pulled back to `ask`/`deny` at the end.
-      // ─────────────────────────────────────────────
+    // viewing text
+    { "action": "shell", "resource": "cat *", "effect": "allow" },
+    { "action": "shell", "resource": "bat *", "effect": "allow" },
+    { "action": "shell", "resource": "batcat *", "effect": "allow" },
+    { "action": "shell", "resource": "tac *", "effect": "allow" },
+    { "action": "shell", "resource": "nl *", "effect": "allow" },
+    { "action": "shell", "resource": "head *", "effect": "allow" },
+    { "action": "shell", "resource": "tail *", "effect": "allow" },
+    { "action": "shell", "resource": "wc *", "effect": "allow" },
 
-      // listing / metadata
-      "ls *": "allow",
-      "tree *": "allow",
-      "eza *": "allow",
-      "fd *": "allow",
-      "find *": "allow",
-      "file *": "allow",
-      "stat *": "allow",
-      "realpath *": "allow",
-      "readlink *": "allow",
-      "dirname *": "allow",
-      "basename *": "allow",
+    // searching
+    { "action": "shell", "resource": "grep *", "effect": "allow" },
+    { "action": "shell", "resource": "rg *", "effect": "allow" },
 
-      // viewing text
-      "cat *": "allow",
-      "bat *": "allow",
-      "batcat *": "allow",
-      "tac *": "allow",
-      "nl *": "allow",
-      "head *": "allow",
-      "tail *": "allow",
-      "wc *": "allow",
+    // comparing
+    { "action": "shell", "resource": "diff *", "effect": "allow" },
+    { "action": "shell", "resource": "cmp *", "effect": "allow" },
+    { "action": "shell", "resource": "comm *", "effect": "allow" },
 
-      // searching
-      "grep *": "allow",
-      "rg *": "allow",
+    // data / binary / hashing
+    { "action": "shell", "resource": "jq *", "effect": "allow" },
+    { "action": "shell", "resource": "hexdump *", "effect": "allow" },
+    { "action": "shell", "resource": "od *", "effect": "allow" },
+    { "action": "shell", "resource": "strings *", "effect": "allow" },
+    { "action": "shell", "resource": "md5sum *", "effect": "allow" },
+    { "action": "shell", "resource": "sha1sum *", "effect": "allow" },
+    { "action": "shell", "resource": "sha256sum *", "effect": "allow" },
+    { "action": "shell", "resource": "sha512sum *", "effect": "allow" },
+    { "action": "shell", "resource": "b2sum *", "effect": "allow" },
+    { "action": "shell", "resource": "cksum *", "effect": "allow" },
+    { "action": "shell", "resource": "base64 *", "effect": "allow" },
+    { "action": "shell", "resource": "base32 *", "effect": "allow" },
 
-      // comparing
-      "diff *": "allow",
-      "cmp *": "allow",
-      "comm *": "allow",
+    // text transforms
+    { "action": "shell", "resource": "sort *", "effect": "allow" },
+    { "action": "shell", "resource": "uniq *", "effect": "allow" },
+    { "action": "shell", "resource": "cut *", "effect": "allow" },
+    { "action": "shell", "resource": "tr *", "effect": "allow" },
+    { "action": "shell", "resource": "rev *", "effect": "allow" },
+    { "action": "shell", "resource": "column *", "effect": "allow" },
+    { "action": "shell", "resource": "fold *", "effect": "allow" },
+    { "action": "shell", "resource": "fmt *", "effect": "allow" },
+    { "action": "shell", "resource": "seq *", "effect": "allow" },
+    { "action": "shell", "resource": "expr *", "effect": "allow" },
 
-      // data / binary / hashing
-      "jq *": "allow",
-      "hexdump *": "allow",
-      "od *": "allow",
-      "strings *": "allow",
-      "md5sum *": "allow",
-      "sha1sum *": "allow",
-      "sha256sum *": "allow",
-      "sha512sum *": "allow",
-      "b2sum *": "allow",
-      "cksum *": "allow",
-      "base64 *": "allow",
-      "base32 *": "allow",
+    // system / environment info
+    { "action": "shell", "resource": "pwd *", "effect": "allow" },
+    { "action": "shell", "resource": "whoami *", "effect": "allow" },
+    { "action": "shell", "resource": "id *", "effect": "allow" },
+    { "action": "shell", "resource": "groups *", "effect": "allow" },
+    { "action": "shell", "resource": "uname *", "effect": "allow" },
+    { "action": "shell", "resource": "uptime *", "effect": "allow" },
+    { "action": "shell", "resource": "date *", "effect": "allow" },
+    { "action": "shell", "resource": "cal *", "effect": "allow" },
+    { "action": "shell", "resource": "printenv *", "effect": "allow" },
+    { "action": "shell", "resource": "locale *", "effect": "allow" },
+    { "action": "shell", "resource": "tty *", "effect": "allow" },
+    { "action": "shell", "resource": "du *", "effect": "allow" },
+    { "action": "shell", "resource": "df *", "effect": "allow" },
+    { "action": "shell", "resource": "lsblk *", "effect": "allow" },
+    { "action": "shell", "resource": "lsof *", "effect": "allow" },
+    { "action": "shell", "resource": "which *", "effect": "allow" },
+    { "action": "shell", "resource": "whereis *", "effect": "allow" },
+    { "action": "shell", "resource": "type *", "effect": "allow" },
 
-      // text transforms
-      "sort *": "allow",
-      "uniq *": "allow",
-      "cut *": "allow",
-      "tr *": "allow",
-      "rev *": "allow",
-      "column *": "allow",
-      "fold *": "allow",
-      "fmt *": "allow",
-      "seq *": "allow",
-      "expr *": "allow",
+    // misc read-only
+    { "action": "shell", "resource": "echo *", "effect": "allow" },
+    { "action": "shell", "resource": "printf *", "effect": "allow" },
+    { "action": "shell", "resource": "test *", "effect": "allow" },
 
-      // system / environment info
-      "pwd *": "allow",
-      "whoami *": "allow",
-      "id *": "allow",
-      "groups *": "allow",
-      "uname *": "allow",
-      "uptime *": "allow",
-      "date *": "allow",
-      "cal *": "allow",
-      "printenv *": "allow",
-      "locale *": "allow",
-      "tty *": "allow",
-      "du *": "allow",
-      "df *": "allow",
-      "lsblk *": "allow",
-      "lsof *": "allow",
-      "which *": "allow",
-      "whereis *": "allow",
-      "type *": "allow",
+    // Git: read-only inspection is automatic; anything that
+    // changes state is never auto-approved, it asks first.
+    { "action": "shell", "resource": "git *", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
 
-      // misc read-only
-      "echo *": "allow",
-      "printf *": "allow",
-      "test *": "allow",
+    { "action": "shell", "resource": "git add *", "effect": "ask" },
+    { "action": "shell", "resource": "git commit *", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git pull *", "effect": "ask" },
+    { "action": "shell", "resource": "git fetch *", "effect": "ask" },
+    { "action": "shell", "resource": "git reset *", "effect": "ask" },
+    { "action": "shell", "resource": "git checkout *", "effect": "ask" },
+    { "action": "shell", "resource": "git switch *", "effect": "ask" },
+    { "action": "shell", "resource": "git restore *", "effect": "ask" },
+    { "action": "shell", "resource": "git clean *", "effect": "ask" },
 
-      // Git: read-only inspection is automatic; anything that
-      // changes state is never auto-approved, it asks first.
-      "git *": "ask",
-
-      "git status *": "allow",
-      "git diff *": "allow",
-      "git log *": "allow",
-      "git show *": "allow",
-
-      "git add *": "ask",
-      "git commit *": "ask",
-      "git push *": "ask",
-      "git pull *": "ask",
-      "git fetch *": "ask",
-      "git reset *": "ask",
-      "git checkout *": "ask",
-      "git switch *": "ask",
-      "git restore *": "ask",
-      "git clean *": "ask",
-
-      // ─────────────────────────────────────────────
-      // Taskfile tasks run without approval (go-task is the
-      // project task runner). Must stay above the hardening
-      // rules: redirections and secret paths in a `task ...`
-      // command line still fall through to ask/deny below.
-      // ─────────────────────────────────────────────
-      "task *": "allow",
-
-      // ─────────────────────────────────────────────
-      // Hardening. MUST stay last: last matching rule wins.
-      // Anything that can change state asks (never auto-runs);
-      // only secret reads are denied outright.
-      // ─────────────────────────────────────────────
-
-      // Redirection: `>`/`>>`/`2>` can write files (bypassing
-      // `edit: ask`) and `<`/`<<` can read arbitrary files
-      // without the external_directory check. Ask first.
-      // Caveat: this also catches a literal `>`/`<` in a
-      // pattern, e.g. `rg '=>'`. Relax to `* >*`, `* >>*`,
-      // `*2>*`, `*&>*` if that gets annoying.
-      "*>*": "ask",
-      "*<*": "ask",
-      "*> /dev/null*": "ask",
-      "*>/dev/null*": "ask",
-      // Allowlisted tools that can still write/exec: ask
-      "sort -o*": "ask",
-      "sort * -o*": "ask",
-      "sort * --output*": "ask",
-      "tree -o*": "ask",
-      "tree * -o*": "ask",
-      "tree * --output*": "ask",
-      "find * -exec*": "ask",
-      "find * -execdir*": "ask",
-      "find * -ok*": "ask",
-      "find * -okdir*": "ask",
-      "find * -delete*": "ask",
-      "find * -fprint*": "ask",
-      "find * -fls*": "ask",
-      "fd * -x*": "ask",
-      "fd * -X*": "ask",
-      "fd * --exec*": "ask",
-      "fd * --exec-batch*": "ask",
-      "rg * --pre*": "ask",
-      "bat * --pager*": "ask",
-      "date -s*": "ask",
-      "date * -s*": "ask",
-      "date --set*": "ask",
-      "date * --set*": "ask",
-
-      // Secrets: never readable through the shell either
-      // (the `read` deny does not apply to bash). These stay
-      // last so nothing above can turn a secret read back on.
-      // Exception: secrets.nix is source, not a secret, so
-      // shell commands on it follow the normal rules: the
-      // read-only viewers below run, everything else asks,
-      // and redirection/exec flags re-ask at the end.
-      "*.env": "deny",
-      "*.env.*": "deny",
-      "*.envrc*": "deny",
-      "*.pem*": "deny",
-      "*.key*": "deny",
-      "*.p12*": "deny",
-      "*.pfx*": "deny",
-      "*.kdbx*": "deny",
-      "*id_rsa*": "deny",
-      "*id_ed25519*": "deny",
-      "*id_ecdsa*": "deny",
-      "*id_dsa*": "deny",
-      "*.netrc*": "deny",
-      "*.pgpass*": "deny",
-      "*.npmrc*": "deny",
-      "*.pypirc*": "deny",
-      "*secrets*": "deny",
-
-      // secrets.nix: same treatment as any other file
-      "*secrets.nix*": "allow",
-      "cat *secrets.nix": "allow",
-      "bat *secrets.nix": "allow",
-      "batcat *secrets.nix": "allow",
-      "head *secrets.nix": "allow",
-      "tail *secrets.nix": "allow",
-      "nl *secrets.nix": "allow",
-      "wc *secrets.nix": "allow",
-      "grep *secrets.nix": "allow",
-      "rg *secrets.nix": "allow",
-      "diff *secrets.nix": "allow",
-      "ls *secrets.nix": "allow",
-      "stat *secrets.nix": "allow",
-      "git status *secrets.nix": "allow",
-      "git diff *secrets.nix": "allow",
-      "git log *secrets.nix": "allow",
-      "git show *secrets.nix": "allow",
-
-      // mutating flags on those viewers still ask
-      "*>*": "ask",
-      "*<*": "ask",
-      "bat * --pager*": "ask",
-      "rg * --pre*": "ask",
-
-      "*sops*": "deny"
-    },
+    // Taskfile tasks run without approval (go-task is the
+    // project task runner). Must stay above the hardening
+    // rules: redirections and secret paths in a `task ...`
+    // command line still fall through to ask/deny below.
+    { "action": "shell", "resource": "task *", "effect": "allow" },
 
     // ─────────────────────────────────────────────
+    // Hardening. MUST stay last: last matching rule wins.
+    // Anything that can change state asks (never auto-runs);
+    // only secret reads are denied outright.
+    // ─────────────────────────────────────────────
+    { "action": "shell", "resource": "*>*", "effect": "ask" },
+    { "action": "shell", "resource": "*<*", "effect": "ask" },
+    { "action": "shell", "resource": "*> /dev/null*", "effect": "ask" },
+    { "action": "shell", "resource": "*>/dev/null*", "effect": "ask" },
+
+    { "action": "shell", "resource": "sort -o*", "effect": "ask" },
+    { "action": "shell", "resource": "sort * -o*", "effect": "ask" },
+    { "action": "shell", "resource": "sort * --output*", "effect": "ask" },
+    { "action": "shell", "resource": "tree -o*", "effect": "ask" },
+    { "action": "shell", "resource": "tree * -o*", "effect": "ask" },
+    { "action": "shell", "resource": "tree * --output*", "effect": "ask" },
+    { "action": "shell", "resource": "find * -exec*", "effect": "ask" },
+    { "action": "shell", "resource": "find * -execdir*", "effect": "ask" },
+    { "action": "shell", "resource": "find * -ok*", "effect": "ask" },
+    { "action": "shell", "resource": "find * -okdir*", "effect": "ask" },
+    { "action": "shell", "resource": "find * -delete*", "effect": "ask" },
+    { "action": "shell", "resource": "find * -fprint*", "effect": "ask" },
+    { "action": "shell", "resource": "find * -fls*", "effect": "ask" },
+    { "action": "shell", "resource": "fd * -x*", "effect": "ask" },
+    { "action": "shell", "resource": "fd * -X*", "effect": "ask" },
+    { "action": "shell", "resource": "fd * --exec*", "effect": "ask" },
+    { "action": "shell", "resource": "fd * --exec-batch*", "effect": "ask" },
+    { "action": "shell", "resource": "rg * --pre*", "effect": "ask" },
+    { "action": "shell", "resource": "bat * --pager*", "effect": "ask" },
+    { "action": "shell", "resource": "date -s*", "effect": "ask" },
+    { "action": "shell", "resource": "date * -s*", "effect": "ask" },
+    { "action": "shell", "resource": "date --set*", "effect": "ask" },
+    { "action": "shell", "resource": "date * --set*", "effect": "ask" },
+
+    // Secrets: never readable through the shell either
+    // (the `read` deny does not apply to bash). These stay
+    // last so nothing above can turn a secret read back on.
+    // Exception: secrets.nix is source, not a secret.
+    { "action": "shell", "resource": "*.env", "effect": "deny" },
+    { "action": "shell", "resource": "*.env.*", "effect": "deny" },
+    { "action": "shell", "resource": "*.envrc*", "effect": "deny" },
+    { "action": "shell", "resource": "*.pem*", "effect": "deny" },
+    { "action": "shell", "resource": "*.key*", "effect": "deny" },
+    { "action": "shell", "resource": "*.p12*", "effect": "deny" },
+    { "action": "shell", "resource": "*.pfx*", "effect": "deny" },
+    { "action": "shell", "resource": "*.kdbx*", "effect": "deny" },
+    { "action": "shell", "resource": "*id_rsa*", "effect": "deny" },
+    { "action": "shell", "resource": "*id_ed25519*", "effect": "deny" },
+    { "action": "shell", "resource": "*id_ecdsa*", "effect": "deny" },
+    { "action": "shell", "resource": "*id_dsa*", "effect": "deny" },
+    { "action": "shell", "resource": "*.netrc*", "effect": "deny" },
+    { "action": "shell", "resource": "*.pgpass*", "effect": "deny" },
+    { "action": "shell", "resource": "*.npmrc*", "effect": "deny" },
+    { "action": "shell", "resource": "*.pypirc*", "effect": "deny" },
+    { "action": "shell", "resource": "*secrets*", "effect": "deny" },
+
+    { "action": "shell", "resource": "*secrets.nix*", "effect": "allow" },
+    { "action": "shell", "resource": "cat *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "bat *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "batcat *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "head *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "tail *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "nl *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "wc *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "grep *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "rg *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "diff *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "ls *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "stat *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "git status *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "git log *secrets.nix", "effect": "allow" },
+    { "action": "shell", "resource": "git show *secrets.nix", "effect": "allow" },
+
+    { "action": "shell", "resource": "*>*", "effect": "ask" },
+    { "action": "shell", "resource": "*<*", "effect": "ask" },
+    { "action": "shell", "resource": "bat * --pager*", "effect": "ask" },
+    { "action": "shell", "resource": "rg * --pre*", "effect": "ask" },
+
+    { "action": "shell", "resource": "*sops*", "effect": "deny" },
+
     // Never leave the project
-    // ─────────────────────────────────────────────
+    { "action": "external_directory", "resource": "*", "effect": "deny" }
+  ],
 
-    "external_directory": "deny"
-  },
-
-  "agent": {
-    // ─────────────────────────────────────────────
-    // yolo: allow almost anything. Only secret reads and
-    // anything outside the repo prompt; /tmp is exempt.
-    // ─────────────────────────────────────────────
-
+  "agents": {
     "yolo": {
       "description": "Full-send: allow almost everything, prompt for secrets and out-of-repo access (/tmp allowed).",
       "mode": "primary",
-      "permission": {
-        // Override the global `*: ask`; every tool not named
-        // below now runs without approval.
-        "*": "allow",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
 
-        "edit": "allow",
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "read", "resource": "*.env.sample", "effect": "allow" },
+        { "action": "read", "resource": "*.envrc", "effect": "allow" },
+        { "action": "read", "resource": "*.envrc.*", "effect": "ask" },
+        { "action": "read", "resource": "*.pem", "effect": "ask" },
+        { "action": "read", "resource": "*.key", "effect": "ask" },
+        { "action": "read", "resource": "*.p12", "effect": "ask" },
+        { "action": "read", "resource": "*.pfx", "effect": "ask" },
+        { "action": "read", "resource": "*.kdbx", "effect": "ask" },
+        { "action": "read", "resource": "*id_rsa*", "effect": "ask" },
+        { "action": "read", "resource": "*id_ed25519*", "effect": "ask" },
+        { "action": "read", "resource": "*id_ecdsa*", "effect": "ask" },
+        { "action": "read", "resource": "*id_dsa*", "effect": "ask" },
+        { "action": "read", "resource": "*.netrc", "effect": "ask" },
+        { "action": "read", "resource": "*.pgpass", "effect": "ask" },
+        { "action": "read", "resource": "*.npmrc", "effect": "ask" },
+        { "action": "read", "resource": "*.pypirc", "effect": "ask" },
+        { "action": "read", "resource": "*secrets*", "effect": "ask" },
+        { "action": "read", "resource": "*sops*", "effect": "ask" },
 
-        // Read anything, but prompt before touching secrets.
-        "read": {
-          "*": "allow",
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "git add *", "effect": "ask" },
+        { "action": "shell", "resource": "git commit *", "effect": "ask" },
+        { "action": "shell", "resource": "git push *", "effect": "ask" },
+        { "action": "shell", "resource": "git pull *", "effect": "ask" },
+        { "action": "shell", "resource": "git fetch *", "effect": "ask" },
+        { "action": "shell", "resource": "git reset *", "effect": "ask" },
+        { "action": "shell", "resource": "git checkout *", "effect": "ask" },
+        { "action": "shell", "resource": "git switch *", "effect": "ask" },
+        { "action": "shell", "resource": "git restore *", "effect": "ask" },
+        { "action": "shell", "resource": "git clean *", "effect": "ask" },
 
-          "*.env": "ask",
-          "*.env.*": "ask",
-          "*.env.example": "allow",
-          "*.env.sample": "allow",
-          "*.envrc": "allow",
-          "*.envrc.*": "ask",
+        { "action": "shell", "resource": "*.env", "effect": "ask" },
+        { "action": "shell", "resource": "*.env.*", "effect": "ask" },
+        { "action": "shell", "resource": "*.env.example", "effect": "allow" },
+        { "action": "shell", "resource": "*.env.sample", "effect": "allow" },
+        { "action": "shell", "resource": "*.envrc*", "effect": "allow" },
+        { "action": "shell", "resource": "*.pem*", "effect": "ask" },
+        { "action": "shell", "resource": "*.key*", "effect": "ask" },
+        { "action": "shell", "resource": "*.p12*", "effect": "ask" },
+        { "action": "shell", "resource": "*.pfx*", "effect": "ask" },
+        { "action": "shell", "resource": "*.kdbx*", "effect": "ask" },
+        { "action": "shell", "resource": "*id_rsa*", "effect": "ask" },
+        { "action": "shell", "resource": "*id_ed25519*", "effect": "ask" },
+        { "action": "shell", "resource": "*id_ecdsa*", "effect": "ask" },
+        { "action": "shell", "resource": "*id_dsa*", "effect": "ask" },
+        { "action": "shell", "resource": "*.netrc*", "effect": "ask" },
+        { "action": "shell", "resource": "*.pgpass*", "effect": "ask" },
+        { "action": "shell", "resource": "*.npmrc*", "effect": "ask" },
+        { "action": "shell", "resource": "*.pypirc*", "effect": "ask" },
+        { "action": "shell", "resource": "*secrets*", "effect": "ask" },
+        { "action": "shell", "resource": "*sops*", "effect": "ask" },
 
-          "*.pem": "ask",
-          "*.key": "ask",
-          "*.p12": "ask",
-          "*.pfx": "ask",
-          "*.kdbx": "ask",
-
-          "*id_rsa*": "ask",
-          "*id_ed25519*": "ask",
-          "*id_ecdsa*": "ask",
-          "*id_dsa*": "ask",
-          "*.netrc": "ask",
-          "*.pgpass": "ask",
-          "*.npmrc": "ask",
-          "*.pypirc": "ask",
-
-          "*secrets*": "ask",
-          "*sops*": "ask"
-        },
-
-        // Run anything, but prompt before reading secrets and
-        // before changing git state.
-        "bash": {
-          "*": "allow",
-
-          "git add *": "ask",
-          "git commit *": "ask",
-          "git push *": "ask",
-          "git pull *": "ask",
-          "git fetch *": "ask",
-          "git reset *": "ask",
-          "git checkout *": "ask",
-          "git switch *": "ask",
-          "git restore *": "ask",
-          "git clean *": "ask",
-
-          "*.env": "ask",
-          "*.env.*": "ask",
-          "*.env.example": "allow",
-          "*.env.sample": "allow",
-          "*.envrc*": "allow",
-          "*.pem*": "ask",
-          "*.key*": "ask",
-          "*.p12*": "ask",
-          "*.pfx*": "ask",
-          "*.kdbx*": "ask",
-          "*id_rsa*": "ask",
-          "*id_ed25519*": "ask",
-          "*id_ecdsa*": "ask",
-          "*id_dsa*": "ask",
-          "*.netrc*": "ask",
-          "*.pgpass*": "ask",
-          "*.npmrc*": "ask",
-          "*.pypirc*": "ask",
-          "*secrets*": "ask",
-          "*sops*": "ask"
-        },
-
-        // Anything outside the repo prompts, except /tmp.
-        "external_directory": {
-          "*": "ask",
-          "/tmp": "allow",
-          "/tmp/**": "allow"
-        }
-      }
+        { "action": "external_directory", "resource": "*", "effect": "ask" },
+        { "action": "external_directory", "resource": "/tmp", "effect": "allow" },
+        { "action": "external_directory", "resource": "/tmp/**", "effect": "allow" }
+      ]
     },
-
-    // ─────────────────────────────────────────────
-    // auto: like yolo, but never prompts. Secret reads
-    // are denied outright (never); everything else —
-    // including access outside the repo — is allowed.
-    // ─────────────────────────────────────────────
 
     "auto": {
       "description": "No prompts: everything allowed, secret reads denied, out-of-repo access allowed.",
       "mode": "primary",
-      "permission": {
-        // Override the global `*: ask`; nothing prompts.
-        "*": "allow",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
 
-        "edit": "allow",
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "read", "resource": "*.env.sample", "effect": "allow" },
+        { "action": "read", "resource": "*.envrc", "effect": "allow" },
+        { "action": "read", "resource": "*.envrc.*", "effect": "allow" },
+        { "action": "read", "resource": "*.pem", "effect": "deny" },
+        { "action": "read", "resource": "*.key", "effect": "deny" },
+        { "action": "read", "resource": "*.p12", "effect": "deny" },
+        { "action": "read", "resource": "*.pfx", "effect": "deny" },
+        { "action": "read", "resource": "*.kdbx", "effect": "deny" },
+        { "action": "read", "resource": "*id_rsa*", "effect": "deny" },
+        { "action": "read", "resource": "*id_ed25519*", "effect": "deny" },
+        { "action": "read", "resource": "*id_ecdsa*", "effect": "deny" },
+        { "action": "read", "resource": "*id_dsa*", "effect": "deny" },
+        { "action": "read", "resource": "*.netrc", "effect": "deny" },
+        { "action": "read", "resource": "*.pgpass", "effect": "deny" },
+        { "action": "read", "resource": "*.npmrc", "effect": "deny" },
+        { "action": "read", "resource": "*.pypirc", "effect": "deny" },
+        { "action": "read", "resource": "*secrets*", "effect": "deny" },
+        { "action": "read", "resource": "*secrets*.nix", "effect": "allow" },
+        { "action": "read", "resource": "*sops*", "effect": "deny" },
 
-        // Secrets can never be read through the read tool.
-        "read": {
-          "*": "allow",
+        { "action": "shell", "resource": "*", "effect": "allow" },
 
-          "*.env": "deny",
-          "*.env.*": "deny",
-          "*.env.example": "allow",
-          "*.env.sample": "allow",
-          "*.envrc": "allow",
-          "*.envrc.*": "allow",
+        { "action": "shell", "resource": "*.env", "effect": "deny" },
+        { "action": "shell", "resource": "*.env.*", "effect": "deny" },
+        { "action": "shell", "resource": "*.env.example", "effect": "allow" },
+        { "action": "shell", "resource": "*.env.sample", "effect": "allow" },
+        { "action": "shell", "resource": "*.envrc*", "effect": "allow" },
+        { "action": "shell", "resource": "*.pem*", "effect": "deny" },
+        { "action": "shell", "resource": "*.key*", "effect": "deny" },
+        { "action": "shell", "resource": "*.p12*", "effect": "deny" },
+        { "action": "shell", "resource": "*.pfx*", "effect": "deny" },
+        { "action": "shell", "resource": "*.kdbx*", "effect": "deny" },
+        { "action": "shell", "resource": "*id_rsa*", "effect": "deny" },
+        { "action": "shell", "resource": "*id_ed25519*", "effect": "deny" },
+        { "action": "shell", "resource": "*id_ecdsa*", "effect": "deny" },
+        { "action": "shell", "resource": "*id_dsa*", "effect": "deny" },
+        { "action": "shell", "resource": "*.netrc*", "effect": "deny" },
+        { "action": "shell", "resource": "*.pgpass*", "effect": "deny" },
+        { "action": "shell", "resource": "*.npmrc*", "effect": "deny" },
+        { "action": "shell", "resource": "*.pypirc*", "effect": "deny" },
+        { "action": "shell", "resource": "*secrets*", "effect": "deny" },
 
-          "*.pem": "deny",
-          "*.key": "deny",
-          "*.p12": "deny",
-          "*.pfx": "deny",
-          "*.kdbx": "deny",
+        { "action": "shell", "resource": "*secrets.nix*", "effect": "allow" },
+        { "action": "shell", "resource": "cat *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "bat *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "head *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "tail *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "nl *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "wc *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "grep *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "rg *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "diff *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "ls *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "stat *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "git status *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "git log *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "git show *secrets.nix", "effect": "allow" },
 
-          "*id_rsa*": "deny",
-          "*id_ed25519*": "deny",
-          "*id_ecdsa*": "deny",
-          "*id_dsa*": "deny",
-          "*.netrc": "deny",
-          "*.pgpass": "deny",
-          "*.npmrc": "deny",
-          "*.pypirc": "deny",
-
-          "*secrets*": "deny",
-          "*secrets*.nix": "allow",
-          "*sops*": "deny"
-        },
-
-        // ...or through the shell.
-        "bash": {
-          "*": "allow",
-          "*secrets.nix*": "allow",
-          "cat *secrets.nix": "allow",
-          "bat *secrets.nix": "allow",
-          "head *secrets.nix": "allow",
-          "tail *secrets.nix": "allow",
-          "nl *secrets.nix": "allow",
-          "wc *secrets.nix": "allow",
-          "grep *secrets.nix": "allow",
-          "rg *secrets.nix": "allow",
-          "diff *secrets.nix": "allow",
-          "ls *secrets.nix": "allow",
-          "stat *secrets.nix": "allow",
-          "git status *secrets.nix": "allow",
-          "git diff *secrets.nix": "allow",
-          "git log *secrets.nix": "allow",
-          "git show *secrets.nix": "allow",
-
-          "*.env": "deny",
-          "*.env.*": "deny",
-          "*.env.example": "allow",
-          "*.env.sample": "allow",
-          "*.envrc*": "allow",
-          "*.pem*": "deny",
-          "*.key*": "deny",
-          "*.p12*": "deny",
-          "*.pfx*": "deny",
-          "*.kdbx*": "deny",
-          "*id_rsa*": "deny",
-          "*id_ed25519*": "deny",
-          "*id_ecdsa*": "deny",
-          "*id_dsa*": "deny",
-          "*.netrc*": "deny",
-          "*.pgpass*": "deny",
-          "*.npmrc*": "deny",
-          "*.pypirc*": "deny",
-          "*secrets*": "deny",
-
-          // secrets.nix: same treatment as any other file
-          "*secrets.nix*": "allow",
-          "cat *secrets.nix": "allow",
-          "bat *secrets.nix": "allow",
-          "head *secrets.nix": "allow",
-          "tail *secrets.nix": "allow",
-          "nl *secrets.nix": "allow",
-          "wc *secrets.nix": "allow",
-          "grep *secrets.nix": "allow",
-          "rg *secrets.nix": "allow",
-          "diff *secrets.nix": "allow",
-          "ls *secrets.nix": "allow",
-          "stat *secrets.nix": "allow",
-          "git status *secrets.nix": "allow",
-          "git diff *secrets.nix": "allow",
-          "git log *secrets.nix": "allow",
-          "git show *secrets.nix": "allow",
-
-          "*sops*": "deny"
-        },
-
-        // Leave the repo freely.
-        "external_directory": "allow"
-      }
+        { "action": "shell", "resource": "*sops*", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" }
+      ]
     },
-
-    // ─────────────────────────────────────────────
-    // full-yolo: like auto, but secrets are fair game.
-    // Nothing prompts and nothing is denied.
-    // ─────────────────────────────────────────────
 
     "full-yolo": {
       "description": "Total full-send: everything allowed including secrets, no prompts, no denials.",
       "mode": "primary",
-      "permission": {
-        "*": "allow",
-
-        "edit": "allow",
-        "read": "allow",
-        "bash": "allow",
-        "external_directory": "allow"
-      }
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" }
+      ]
     },
-
-    // ─────────────────────────────────────────────
-    // build: edits allowed, read-only commands allowed,
-    // everything else asks. Secrets denied, repo-only.
-    // ─────────────────────────────────────────────
 
     "build": {
       "description": "Implementation: edits and read-only commands allowed, everything else asks.",
       "mode": "primary",
-      "permission": {
-        "edit": "allow"
-      }
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "allow" }
+      ]
     },
-
-    // ─────────────────────────────────────────────
-    // plan: reads and read-only commands allowed, edits
-    // denied. Anything outside the repo prompts except
-    // /tmp. Secrets denied.
-    // ─────────────────────────────────────────────
 
     "plan": {
       "description": "Planning: reads and read-only commands allowed, edits denied, /tmp allowed.",
       "mode": "primary",
-      "permission": {
-        "edit": {
-          "*": "deny",
-          ".opencode/plans/*.md": "allow"
-        },
-        "external_directory": {
-          "*": "ask",
-          "/tmp": "allow",
-          "/tmp/**": "allow"
-        }
-      }
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": ".opencode/plans/*.md", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "ask" },
+        { "action": "external_directory", "resource": "/tmp", "effect": "allow" },
+        { "action": "external_directory", "resource": "/tmp/**", "effect": "allow" }
+      ]
     },
 
     "auto-plan": {
       "description": "Auto planning: read-only investigation and a step-by-step plan, nothing prompts.",
       "mode": "primary",
-      "prompt": "You are an autonomous planning agent. Investigate the request using read-only tools only (read, glob, grep, list, webfetch, websearch, and the read-only explore subagent) plus read-only shell commands. Produce a concrete step-by-step plan referencing exact files, locations and commands. Never modify files and never run state-changing commands: if a step would require a write or a state change, describe it in the plan instead of doing it. If a tool you need is blocked, skip it, note the gap in the plan, and continue — do not ask for permission.",
-      "permission": {
-        "*": "allow",
-        "doom_loop": "allow",
-        "edit": "deny",
-        "task": {
-          "explore": "allow",
-          "*": "deny"
-        },
-        "read": {
-          "*": "allow",
+      "system": "You are an autonomous planning agent. Investigate the request using read-only tools only (read, glob, grep, list, webfetch, websearch, and the read-only explore subagent) plus read-only shell commands. Produce a concrete step-by-step plan referencing exact files, locations and commands. Never modify files and never run state-changing commands: if a step would require a write or a state change, describe it in the plan instead of doing it. If a tool you need is blocked, skip it, note the gap in the plan, and continue — do not ask for permission.",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "explore", "effect": "allow" },
 
-          "*.env": "deny",
-          "*.env.*": "deny",
-          "*.denyenv.example": "allow",
-          "*.envrc*": "allow",
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "read", "resource": "*.envrc*", "effect": "allow" },
+        { "action": "read", "resource": "*.pem", "effect": "deny" },
+        { "action": "read", "resource": "*.key", "effect": "deny" },
+        { "action": "read", "resource": "*.p12", "effect": "deny" },
+        { "action": "read", "resource": "*.pfx", "effect": "deny" },
+        { "action": "read", "resource": "*.kdbx", "effect": "deny" },
+        { "action": "read", "resource": "*id_rsa*", "effect": "deny" },
+        { "action": "read", "resource": "*id_ed25519*", "effect": "deny" },
+        { "action": "read", "resource": "*id_ecdsa*", "effect": "deny" },
+        { "action": "read", "resource": "*id_dsa*", "effect": "deny" },
+        { "action": "read", "resource": "*.netrc", "effect": "deny" },
+        { "action": "read", "resource": "*.pgpass", "effect": "deny" },
+        { "action": "read", "resource": "*.npmrc", "effect": "deny" },
+        { "action": "read", "resource": "*.pypirc", "effect": "deny" },
+        { "action": "read", "resource": "*secrets*", "effect": "deny" },
+        { "action": "read", "resource": "*secrets*.nix", "effect": "allow" },
+        { "action": "read", "resource": "*sops*", "effect": "deny" },
 
-          "*.pem": "deny",
-          "*.key": "deny",
-          "*.p12": "deny",
-          "*.pfx": "deny",
-          "*.kdbx": "deny",
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "ls *", "effect": "allow" },
+        { "action": "shell", "resource": "tree *", "effect": "allow" },
+        { "action": "shell", "resource": "eza *", "effect": "allow" },
+        { "action": "shell", "resource": "fd *", "effect": "allow" },
+        { "action": "shell", "resource": "find *", "effect": "allow" },
+        { "action": "shell", "resource": "file *", "effect": "allow" },
+        { "action": "shell", "resource": "stat *", "effect": "allow" },
+        { "action": "shell", "resource": "realpath *", "effect": "allow" },
+        { "action": "shell", "resource": "readlink *", "effect": "allow" },
+        { "action": "shell", "resource": "dirname *", "effect": "allow" },
+        { "action": "shell", "resource": "basename *", "effect": "allow" },
+        { "action": "shell", "resource": "cat *", "effect": "allow" },
+        { "action": "shell", "resource": "bat *", "effect": "allow" },
+        { "action": "shell", "resource": "batcat *", "effect": "allow" },
+        { "action": "shell", "resource": "tac *", "effect": "allow" },
+        { "action": "shell", "resource": "nl *", "effect": "allow" },
+        { "action": "shell", "resource": "head *", "effect": "allow" },
+        { "action": "shell", "resource": "tail *", "effect": "allow" },
+        { "action": "shell", "resource": "wc *", "effect": "allow" },
+        { "action": "shell", "resource": "grep *", "effect": "allow" },
+        { "action": "shell", "resource": "rg *", "effect": "allow" },
+        { "action": "shell", "resource": "diff *", "effect": "allow" },
+        { "action": "shell", "resource": "cmp *", "effect": "allow" },
+        { "action": "shell", "resource": "comm *", "effect": "allow" },
+        { "action": "shell", "resource": "jq *", "effect": "allow" },
+        { "action": "shell", "resource": "hexdump *", "effect": "allow" },
+        { "action": "shell", "resource": "od *", "effect": "allow" },
+        { "action": "shell", "resource": "strings *", "effect": "allow" },
+        { "action": "shell", "resource": "md5sum *", "effect": "allow" },
+        { "action": "shell", "resource": "sha1sum *", "effect": "allow" },
+        { "action": "shell", "resource": "sha256sum *", "effect": "allow" },
+        { "action": "shell", "resource": "sha512sum *", "effect": "allow" },
+        { "action": "shell", "resource": "b2sum *", "effect": "allow" },
+        { "action": "shell", "resource": "cksum *", "effect": "allow" },
+        { "action": "shell", "resource": "base64 *", "effect": "allow" },
+        { "action": "shell", "resource": "base32 *", "effect": "allow" },
+        { "action": "shell", "resource": "sort *", "effect": "allow" },
+        { "action": "shell", "resource": "uniq *", "effect": "allow" },
+        { "action": "shell", "resource": "cut *", "effect": "allow" },
+        { "action": "shell", "resource": "tr *", "effect": "allow" },
+        { "action": "shell", "resource": "rev *", "effect": "allow" },
+        { "action": "shell", "resource": "column *", "effect": "allow" },
+        { "action": "shell", "resource": "fold *", "effect": "allow" },
+        { "action": "shell", "resource": "fmt *", "effect": "allow" },
+        { "action": "shell", "resource": "seq *", "effect": "allow" },
+        { "action": "shell", "resource": "expr *", "effect": "allow" },
+        { "action": "shell", "resource": "pwd *", "effect": "allow" },
+        { "action": "shell", "resource": "whoami *", "effect": "allow" },
+        { "action": "shell", "resource": "id *", "effect": "allow" },
+        { "action": "shell", "resource": "groups *", "effect": "allow" },
+        { "action": "shell", "resource": "uname *", "effect": "allow" },
+        { "action": "shell", "resource": "uptime *", "effect": "allow" },
+        { "action": "shell", "resource": "date *", "effect": "allow" },
+        { "action": "shell", "resource": "cal *", "effect": "allow" },
+        { "action": "shell", "resource": "printenv *", "effect": "allow" },
+        { "action": "shell", "resource": "locale *", "effect": "allow" },
+        { "action": "shell", "resource": "tty *", "effect": "allow" },
+        { "action": "shell", "resource": "du *", "effect": "allow" },
+        { "action": "shell", "resource": "df *", "effect": "allow" },
+        { "action": "shell", "resource": "lsblk *", "effect": "allow" },
+        { "action": "shell", "resource": "lsof *", "effect": "allow" },
+        { "action": "shell", "resource": "which *", "effect": "allow" },
+        { "action": "shell", "resource": "whereis *", "effect": "allow" },
+        { "action": "shell", "resource": "type *", "effect": "allow" },
+        { "action": "shell", "resource": "echo *", "effect": "allow" },
+        { "action": "shell", "resource": "printf *", "effect": "allow" },
+        { "action": "shell", "resource": "test *", "effect": "allow" },
 
-          "*id_rsa*": "deny",
-          "*id_ed25519*": "deny",
-          "*id_ecdsa*": "deny",
-          "*id_dsa*": "deny",
-          "*.netrc": "deny",
-          "*.pgpass": "deny",
-          "*.npmrc": "deny",
-          "*.pypirc": "deny",
+        { "action": "shell", "resource": "git *", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
 
-          "*secrets*": "deny",
-          "*secrets*.nix": "allow",
-          "*sops*": "deny"
-        },
-        "bash": {
-          "*": "deny",
+        { "action": "shell", "resource": "git add *", "effect": "deny" },
+        { "action": "shell", "resource": "git commit *", "effect": "deny" },
+        { "action": "shell", "resource": "git push *", "effect": "deny" },
+        { "action": "shell", "resource": "git pull *", "effect": "deny" },
+        { "action": "shell", "resource": "git fetch *", "effect": "deny" },
+        { "action": "shell", "resource": "git reset *", "effect": "deny" },
+        { "action": "shell", "resource": "git checkout *", "effect": "deny" },
+        { "action": "shell", "resource": "git switch *", "effect": "deny" },
+        { "action": "shell", "resource": "git restore *", "effect": "deny" },
+        { "action": "shell", "resource": "git clean *", "effect": "deny" },
 
-          "ls *": "allow",
-          "tree *": "allow",
-          "eza *": "allow",
-          "fd *": "allow",
-          "find *": "allow",
-          "file *": "allow",
-          "stat *": "allow",
-          "realpath *": "allow",
-          "readlink *": "allow",
-          "dirname *": "allow",
-          "basename *": "allow",
+        { "action": "shell", "resource": "task *", "effect": "deny" },
 
-          "cat *": "allow",
-          "bat *": "allow",
-          "batcat *": "allow",
-          "tac *": "allow",
-          "nl *": "allow",
-          "head *": "allow",
-          "tail *": "allow",
-          "wc *": "allow",
+        { "action": "shell", "resource": "*>*", "effect": "deny" },
+        { "action": "shell", "resource": "*<*", "effect": "deny" },
+        { "action": "shell", "resource": "*> /dev/null*", "effect": "deny" },
+        { "action": "shell", "resource": "*>/dev/null*", "effect": "deny" },
+        { "action": "shell", "resource": "sort -o*", "effect": "deny" },
+        { "action": "shell", "resource": "sort * -o*", "effect": "deny" },
+        { "action": "shell", "resource": "sort * --output*", "effect": "deny" },
+        { "action": "shell", "resource": "tree -o*", "effect": "deny" },
+        { "action": "shell", "resource": "tree * -o*", "effect": "deny" },
+        { "action": "shell", "resource": "tree * --output*", "effect": "deny" },
+        { "action": "shell", "resource": "find * -exec*", "effect": "deny" },
+        { "action": "shell", "resource": "find * -execdir*", "effect": "deny" },
+        { "action": "shell", "resource": "find * -ok*", "effect": "deny" },
+        { "action": "shell", "resource": "find * -okdir*", "effect": "deny" },
+        { "action": "shell", "resource": "find * -delete*", "effect": "deny" },
+        { "action": "shell", "resource": "find * -fprint*", "effect": "deny" },
+        { "action": "shell", "resource": "find * -fls*", "effect": "deny" },
+        { "action": "shell", "resource": "fd * -x*", "effect": "deny" },
+        { "action": "shell", "resource": "fd * -X*", "effect": "deny" },
+        { "action": "shell", "resource": "fd * --exec*", "effect": "deny" },
+        { "action": "shell", "resource": "fd * --exec-batch*", "effect": "deny" },
+        { "action": "shell", "resource": "rg * --pre*", "effect": "deny" },
+        { "action": "shell", "resource": "bat * --pager*", "effect": "deny" },
+        { "action": "shell", "resource": "date -s*", "effect": "deny" },
+        { "action": "shell", "resource": "date * -s*", "effect": "deny" },
+        { "action": "shell", "resource": "date --set*", "effect": "deny" },
+        { "action": "shell", "resource": "date * --set*", "effect": "deny" },
 
-          "grep *": "allow",
-          "rg *": "allow",
+        { "action": "shell", "resource": "*.env", "effect": "deny" },
+        { "action": "shell", "resource": "*.env.*", "effect": "deny" },
+        { "action": "shell", "resource": "*.envrc*", "effect": "deny" },
+        { "action": "shell", "resource": "*.pem*", "effect": "deny" },
+        { "action": "shell", "resource": "*.key*", "effect": "deny" },
+        { "action": "shell", "resource": "*.p12*", "effect": "deny" },
+        { "action": "shell", "resource": "*.pfx*", "effect": "deny" },
+        { "action": "shell", "resource": "*.kdbx*", "effect": "deny" },
+        { "action": "shell", "resource": "*id_rsa*", "effect": "deny" },
+        { "action": "shell", "resource": "*id_ed25519*", "effect": "deny" },
+        { "action": "shell", "resource": "*id_ecdsa*", "effect": "deny" },
+        { "action": "shell", "resource": "*id_dsa*", "effect": "deny" },
+        { "action": "shell", "resource": "*.netrc*", "effect": "deny" },
+        { "action": "shell", "resource": "*.pgpass*", "effect": "deny" },
+        { "action": "shell", "resource": "*.npmrc*", "effect": "deny" },
+        { "action": "shell", "resource": "*.pypirc*", "effect": "deny" },
+        { "action": "shell", "resource": "*secrets*", "effect": "deny" },
 
-          "diff *": "allow",
-          "cmp *": "allow",
-          "comm *": "allow",
+        { "action": "shell", "resource": "*secrets.nix*", "effect": "allow" },
+        { "action": "shell", "resource": "cat *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "bat *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "batcat *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "head *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "tail *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "nl *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "wc *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "grep *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "rg *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "diff *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "ls *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "stat *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "git status *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "git log *secrets.nix", "effect": "allow" },
+        { "action": "shell", "resource": "git show *secrets.nix", "effect": "allow" },
 
-          "jq *": "allow",
-          "hexdump *": "allow",
-          "od *": "allow",
-          "strings *": "allow",
-          "md5sum *": "allow",
-          "sha1sum *": "allow",
-          "sha256sum *": "allow",
-          "sha512sum *": "allow",
-          "b2sum *": "allow",
-          "cksum *": "allow",
-          "base64 *": "allow",
-          "base32 *": "allow",
+        { "action": "shell", "resource": "*sops*", "effect": "deny" },
 
-          "sort *": "allow",
-          "uniq *": "allow",
-          "cut *": "allow",
-          "tr *": "allow",
-          "rev *": "allow",
-          "column *": "allow",
-          "fold *": "allow",
-          "fmt *": "allow",
-          "seq *": "allow",
-          "expr *": "allow",
-
-          "pwd *": "allow",
-          "whoami *": "allow",
-          "id *": "allow",
-          "groups *": "allow",
-          "uname *": "allow",
-          "uptime *": "allow",
-          "date *": "allow",
-          "cal *": "allow",
-          "printenv *": "allow",
-          "locale *": "allow",
-          "tty *": "allow",
-          "du *": "allow",
-          "df *": "allow",
-          "lsblk *": "allow",
-          "lsof *": "allow",
-          "which *": "allow",
-          "whereis *": "allow",
-          "type *": "allow",
-
-          "echo *": "allow",
-          "printf *": "allow",
-          "test *": "allow",
-
-          "git *": "deny",
-
-          "git status *": "allow",
-          "git diff *": "allow",
-          "git log *": "allow",
-          "git show *": "allow",
-
-          "git add *": "deny",
-          "git commit *": "deny",
-          "git push *": "deny",
-          "git pull *": "deny",
-          "git fetch *": "deny",
-          "git reset *": "deny",
-          "git checkout *": "deny",
-          "git switch *": "deny",
-          "git restore *": "deny",
-          "git clean *": "deny",
-
-          "task *": "deny",
-
-          "*>*": "deny",
-          "*<*": "deny",
-          "*> /dev/null*": "deny",
-          "*>/dev/null*": "deny",
-          "sort -o*": "deny",
-          "sort * -o*": "deny",
-          "sort * --output*": "deny",
-          "tree -o*": "deny",
-          "tree * -o*": "deny",
-          "tree * --output*": "deny",
-          "find * -exec*": "deny",
-          "find * -execdir*": "deny",
-          "find * -ok*": "deny",
-          "find * -okdir*": "deny",
-          "find * -delete*": "deny",
-          "find * -fprint*": "deny",
-          "find * -fls*": "deny",
-          "fd * -x*": "deny",
-          "fd * -X*": "deny",
-          "fd * --exec*": "deny",
-          "fd * --exec-batch*": "deny",
-          "rg * --pre*": "deny",
-          "bat * --pager*": "deny",
-          "date -s*": "deny",
-          "date * -s*": "deny",
-          "date --set*": "deny",
-          "date * --set*": "deny",
-
-          "*.env": "deny",
-          "*.env.*": "deny",
-          "*.envrc*": "deny",
-          "*.pem*": "deny",
-          "*.key*": "deny",
-          "*.p12*": "deny",
-          "*.pfx*": "deny",
-          "*.kdbx*": "deny",
-          "*id_rsa*": "deny",
-          "*id_ed25519*": "deny",
-          "*id_ecdsa*": "deny",
-          "*id_dsa*": "deny",
-          "*.netrc*": "deny",
-          "*.pgpass*": "deny",
-          "*.npmrc*": "deny",
-          "*.pypirc*": "deny",
-          "*secrets*": "deny",
-
-          // secrets.nix: same treatment as any other file.
-          // Reads run, writes are denied (this agent never writes),
-          // redirection/exec flags below re-deny.
-          "*secrets.nix*": "allow",
-          "cat *secrets.nix": "allow",
-          "bat *secrets.nix": "allow",
-          "batcat *secrets.nix": "allow",
-          "head *secrets.nix": "allow",
-          "tail *secrets.nix": "allow",
-          "nl *secrets.nix": "allow",
-          "wc *secrets.nix": "allow",
-          "grep *secrets.nix": "allow",
-          "rg *secrets.nix": "allow",
-          "diff *secrets.nix": "allow",
-          "ls *secrets.nix": "allow",
-          "stat *secrets.nix": "allow",
-          "git status *secrets.nix": "allow",
-          "git diff *secrets.nix": "allow",
-          "git log *secrets.nix": "allow",
-          "git show *secrets.nix": "allow",
-
-          "*sops*": "deny"
-        },
-        "external_directory": {
-          "*": "deny",
-          "/tmp": "allow",
-          "/tmp/**": "allow"
-        }
-      }
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "/tmp", "effect": "allow" },
+        { "action": "external_directory", "resource": "/tmp/**", "effect": "allow" }
+      ]
     }
   },
 
-  "provider": {
-      "contina": {
-        "npm": "@ai-sdk/openai-compatible",
-        "name": "Contina spark",
-        "options": {
-          "baseURL": "http://192.168.6.70:10000/v1",
-          "apiKey": "dummy"
-        },
-        "models": {
-          "qwen4-35b-a3b": {
-            "name": "Qwen4 35B"
-          }
+  "providers": {
+    "contina": {
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "name": "Contina spark",
+      "settings": {
+        "baseURL": "http://192.168.6.70:10000/v1",
+        "apiKey": "dummy"
+      },
+      "models": {
+        "qwen4-35b-a3b": {
+          "name": "Qwen4 35B"
         }
       }
     }
+  }
 }

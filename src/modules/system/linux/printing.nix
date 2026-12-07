@@ -41,10 +41,6 @@
 
     hardware.sane = {
       enable = true;
-
-      extraBackends = [
-        pkgs.gutenprint
-      ];
     };
 
     services.avahi = {

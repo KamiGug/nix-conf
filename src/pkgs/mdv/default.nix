@@ -2,6 +2,8 @@
   lib,
   rustPlatform,
   fetchFromGitHub,
+  pkg-config,
+  oniguruma,
 }:
 rustPlatform.buildRustPackage rec {
   pname = "mdv";
@@ -15,6 +17,13 @@ rustPlatform.buildRustPackage rec {
   };
 
   cargoHash = "sha256-BbVOc87Vrth5W9tU1N0/hbefUwM7C4EQyeDqQBEWfsw=";
+
+  nativeBuildInputs = [pkg-config];
+  buildInputs = [oniguruma];
+
+  env = {
+    RUSTONIG_SYSTEM_LIBONIG = "1";
+  };
 
   meta = {
     description = "Browser-quality Markdown viewer for the terminal";
