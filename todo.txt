@@ -87,3 +87,4 @@ homelab (plans/homelab.md): steps 0-5 implemented, images build, module evals
 [homelab] remove or integrate the unused src/lib/services/mkImmutableFile.nix
 [homelab] mark homelab steps done in plans/homelab.md and plans/README.md after verification
 stylix
+helix IDE style. zellij, lazygit, yazi, zellij sending keystrokes to pane with the helix. helix opens a floating pane with lazygit (something about direnv)
