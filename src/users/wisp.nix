@@ -20,6 +20,9 @@
       shell = pkgs.fish;
       extraGroups = ["wheel" "networkmanager" "docker" "config-editor"];
       hashedPasswordFile = config.sops.secrets."user/wisp/password/password".path;
+      # Keep the systemd user manager running without a graphical login so user
+      # services (e.g. pueued) start on non-graphical hosts.
+      linger = true;
     };
   };
   home = {
@@ -35,6 +38,7 @@
     programs.home-manager.enable = true;
 
     apps.lazygit.enable = true;
+    apps.pueue.enable = true;
     apps.tmux = {
       enable = true;
       leader = "C-a";

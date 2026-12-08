@@ -61,6 +61,7 @@
 
     apps.zed.enable = true;
     apps.lazygit.enable = true;
+    apps.pueue.enable = true;
     programs.tmux = {
       enable = true;
       clock24 = true;
