@@ -4,6 +4,9 @@
     "notifications": true,
     "sound": true
   },
+  "tabs": {
+    "scope": "cwd"
+  },
   "keybinds": {
     "agent.cycle": "tab",
     "agent.cycle.reverse": "shift+tab"
