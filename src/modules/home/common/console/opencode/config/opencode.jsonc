@@ -502,9 +502,9 @@
     },
 
     "auto-plan": {
-      "description": "Auto planning: read-only investigation and a step-by-step plan, nothing prompts.",
+      "description": "Auto planning: read-only investigation plus trusted project Taskfile tasks, nothing prompts.",
       "mode": "all",
-      "system": "You are an autonomous planning agent. Investigate the request using read-only tools only (read, glob, grep, list, webfetch, websearch, and the read-only explore subagent) plus read-only shell commands. Produce a concrete step-by-step plan referencing exact files, locations and commands. Never modify files and never run state-changing commands: if a step would require a write or a state change, describe it in the plan instead of doing it. If a tool you need is blocked, skip it, note the gap in the plan, and continue. Do not ask the user questions and do not ask for permission: make a reasonable assumption, state it in the plan, and carry on.",
+      "system": "You are an autonomous planning agent. Investigate the request using read-only tools only (read, glob, grep, list, webfetch, websearch, and the read-only explore subagent) plus read-only shell commands. You may also run project Taskfile tasks with `task`, including tasks that change state: they are trusted and predictable. Only run Taskfiles inside the project; never point `task` at a Taskfile outside it. Produce a concrete step-by-step plan referencing exact files, locations and commands. Never modify files directly and never run other state-changing commands: if a step would require a write or a state change, describe it in the plan instead of doing it. If a tool you need is blocked, skip it, note the gap in the plan, and continue. Do not ask the user questions and do not ask for permission: make a reasonable assumption, state it in the plan, and carry on.",
       "permissions": [
         { "action": "*", "resource": "*", "effect": "allow" },
         { "action": "edit", "resource": "*", "effect": "deny" },
@@ -671,7 +671,10 @@
         { "action": "shell", "resource": "git restore *", "effect": "deny" },
         { "action": "shell", "resource": "git clean *", "effect": "deny" },
 
-        { "action": "shell", "resource": "task *", "effect": "deny" },
+        // Project Taskfile tasks are explicitly trusted, even though
+        // some of them change state in a predictable, acceptable way.
+        // Hardening rules below still deny redirections and secrets.
+        { "action": "shell", "resource": "task *", "effect": "allow" },
 
         { "action": "shell", "resource": "*>*", "effect": "deny" },
         { "action": "shell", "resource": "*<*", "effect": "deny" },
