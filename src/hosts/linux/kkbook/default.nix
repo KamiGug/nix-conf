@@ -29,6 +29,8 @@
   my = {
     autoLogin.enable = true;
 
+    tablet.enable = true;
+
     hardware.printing = {
       enable = true;
       users = ["peon"];

@@ -177,6 +177,7 @@
     apps.plasma.enable = true;
 
     apps.blender.enable = true;
+    apps.krita.enable = true;
     apps.kando.enable = false;
 
     home.packages = with pkgs; [
