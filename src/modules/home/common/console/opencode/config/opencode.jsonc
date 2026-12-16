@@ -4,13 +4,12 @@
     // ─────────────────────────────────────────────
     // Default: require approval for everything
     // ─────────────────────────────────────────────
-    { "action": "*", "resource": "*", "effect": "ask" },
+    { "action": "read", "resource": "*", "effect": "allow" },
 
     // ─────────────────────────────────────────────
-    // Reading the repository is OK
-    // But never read secrets
+    // Default: require approval for everything
     // ─────────────────────────────────────────────
-    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "*", "resource": "*", "effect": "ask" },
 
     { "action": "read", "resource": "*.env", "effect": "deny" },
     { "action": "read", "resource": "*.env.*", "effect": "deny" },
