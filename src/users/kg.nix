@@ -103,6 +103,7 @@
     apps.karabiner.enable = true;
 
     apps.opencode.enable = true;
+    apps.tuicr.enable = true;
 
     # hammerspoon runs without PaperWM; OmniWM handles tiling
     apps.hammerspoon = {

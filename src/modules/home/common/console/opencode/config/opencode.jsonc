@@ -239,6 +239,10 @@
     // command line still fall through to ask/deny below.
     { "action": "shell", "resource": "task *", "effect": "allow" },
 
+    // tuicr: TUI code review tool
+    { "action": "shell", "resource": "tuicr *", "effect": "allow" },
+    { "action": "shell", "resource": "tuicr", "effect": "allow" },
+
     // ─────────────────────────────────────────────
     // Hardening. MUST stay last: last matching rule wins.
     // Anything that can change state asks (never auto-runs);
@@ -326,7 +330,7 @@
 
   "agents": {
     "yolo": {
-      "description": "Full-send: allow almost everything, prompt for secrets and out-of-repo access (/tmp allowed).",
+      "description": "Full-send: allow almost everything, prompt for secrets and out-of-repo access.",
       "mode": "primary",
       "permissions": [
         { "action": "*", "resource": "*", "effect": "allow" },
@@ -388,14 +392,12 @@
         { "action": "shell", "resource": "*secrets*", "effect": "ask" },
         { "action": "shell", "resource": "*sops*", "effect": "ask" },
 
-        { "action": "external_directory", "resource": "*", "effect": "ask" },
-        { "action": "external_directory", "resource": "/tmp", "effect": "allow" },
-        { "action": "external_directory", "resource": "/tmp/**", "effect": "allow" }
+        { "action": "external_directory", "resource": "*", "effect": "deny" }
       ]
     },
 
     "auto": {
-      "description": "No prompts: everything allowed, secret reads denied, out-of-repo access allowed.",
+      "description": "No prompts: in-repo allowed (except git state changes/secrets), no out-of-repo access.",
       "mode": "primary",
       "permissions": [
         { "action": "*", "resource": "*", "effect": "allow" },
@@ -426,6 +428,64 @@
         { "action": "read", "resource": "*sops*", "effect": "deny" },
 
         { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "sed *", "effect": "allow" },
+        { "action": "shell", "resource": "awk *", "effect": "allow" },
+
+        // Disallow changing git state for auto agents (except full-yolo).
+        { "action": "shell", "resource": "git *", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git branch", "effect": "allow" },
+        { "action": "shell", "resource": "git branch -a", "effect": "allow" },
+        { "action": "shell", "resource": "git branch -r", "effect": "allow" },
+        { "action": "shell", "resource": "git branch -v", "effect": "allow" },
+        { "action": "shell", "resource": "git branch -vv", "effect": "allow" },
+        { "action": "shell", "resource": "git branch --list*", "effect": "allow" },
+        { "action": "shell", "resource": "git branch --show-current", "effect": "allow" },
+        { "action": "shell", "resource": "git branch --contains *", "effect": "allow" },
+        { "action": "shell", "resource": "git branch --merged*", "effect": "allow" },
+        { "action": "shell", "resource": "git branch --no-merged*", "effect": "allow" },
+        { "action": "shell", "resource": "git branch --points-at *", "effect": "allow" },
+        { "action": "shell", "resource": "git branch --format *", "effect": "allow" },
+        { "action": "shell", "resource": "git remote", "effect": "allow" },
+        { "action": "shell", "resource": "git remote -v", "effect": "allow" },
+        { "action": "shell", "resource": "git remote show *", "effect": "allow" },
+        { "action": "shell", "resource": "git remote get-url *", "effect": "allow" },
+        { "action": "shell", "resource": "git config --get*", "effect": "allow" },
+        { "action": "shell", "resource": "git config --list*", "effect": "allow" },
+        { "action": "shell", "resource": "git config --show-origin*", "effect": "allow" },
+        { "action": "shell", "resource": "git config --show-scope*", "effect": "allow" },
+        { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
+        { "action": "shell", "resource": "git rev-list *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-tree *", "effect": "allow" },
+        { "action": "shell", "resource": "git cat-file *", "effect": "allow" },
+        { "action": "shell", "resource": "git show-ref *", "effect": "allow" },
+        { "action": "shell", "resource": "git for-each-ref *", "effect": "allow" },
+        { "action": "shell", "resource": "git describe *", "effect": "allow" },
+        { "action": "shell", "resource": "git tag", "effect": "allow" },
+        { "action": "shell", "resource": "git tag -l*", "effect": "allow" },
+        { "action": "shell", "resource": "git tag --list*", "effect": "allow" },
+        { "action": "shell", "resource": "git blame *", "effect": "allow" },
+        { "action": "shell", "resource": "git grep *", "effect": "allow" },
+        { "action": "shell", "resource": "git shortlog *", "effect": "allow" },
+        { "action": "shell", "resource": "git reflog", "effect": "allow" },
+        { "action": "shell", "resource": "git reflog show *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff-tree *", "effect": "allow" },
+        { "action": "shell", "resource": "git merge-base *", "effect": "allow" },
+        { "action": "shell", "resource": "git name-rev *", "effect": "allow" },
+        { "action": "shell", "resource": "git count-objects *", "effect": "allow" },
+        { "action": "shell", "resource": "git worktree list", "effect": "allow" },
+        { "action": "shell", "resource": "git stash list", "effect": "allow" },
+        { "action": "shell", "resource": "git stash show *", "effect": "allow" },
+        { "action": "shell", "resource": "git submodule status*", "effect": "allow" },
+        { "action": "shell", "resource": "git submodule summary*", "effect": "allow" },
+        { "action": "shell", "resource": "git check-ignore *", "effect": "allow" },
+        { "action": "shell", "resource": "git check-attr *", "effect": "allow" },
+        { "action": "shell", "resource": "git verify-commit *", "effect": "allow" },
+        { "action": "shell", "resource": "git verify-tag *", "effect": "allow" },
 
         { "action": "shell", "resource": "*.env", "effect": "deny" },
         { "action": "shell", "resource": "*.env.*", "effect": "deny" },
@@ -465,7 +525,7 @@
         { "action": "shell", "resource": "git show *secrets.nix", "effect": "allow" },
 
         { "action": "shell", "resource": "*sops*", "effect": "deny" },
-        { "action": "external_directory", "resource": "*", "effect": "allow" }
+        { "action": "external_directory", "resource": "*", "effect": "deny" }
       ]
     },
 
@@ -490,21 +550,20 @@
     },
 
     "plan": {
-      "description": "Planning: reads and read-only commands allowed, edits denied, /tmp allowed.",
+      "description": "Planning: reads and read-only commands allowed, edits denied, no out-of-repo access.",
       "mode": "primary",
+      "system": "When the user asks to review diffs/changes or to use tuicr, load the `tuicr` skill first. Use tuicr for interactive review workflows; use plain git/jj diff for non-interactive inspection.",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "edit", "resource": ".opencode/plans/*.md", "effect": "allow" },
-        { "action": "external_directory", "resource": "*", "effect": "ask" },
-        { "action": "external_directory", "resource": "/tmp", "effect": "allow" },
-        { "action": "external_directory", "resource": "/tmp/**", "effect": "allow" }
+        { "action": "external_directory", "resource": "*", "effect": "deny" }
       ]
     },
 
     "auto-plan": {
       "description": "Auto planning: read-only investigation plus trusted project Taskfile tasks, nothing prompts.",
       "mode": "all",
-      "system": "You are an autonomous planning agent. Investigate the request using read-only tools only (read, glob, grep, list, webfetch, websearch, and the read-only explore subagent) plus read-only shell commands. You may also run project Taskfile tasks with `task`, including tasks that change state: they are trusted and predictable. Only run Taskfiles inside the project; never point `task` at a Taskfile outside it. Produce a concrete step-by-step plan referencing exact files, locations and commands. Never modify files directly and never run other state-changing commands: if a step would require a write or a state change, describe it in the plan instead of doing it. If a tool you need is blocked, skip it, note the gap in the plan, and continue. Do not ask the user questions and do not ask for permission: make a reasonable assumption, state it in the plan, and carry on.",
+      "system": "You are an autonomous planning agent. Investigate the request using read-only tools only (read, glob, grep, list, webfetch, websearch, and the read-only explore subagent) plus read-only shell commands. You may also run project Taskfile tasks with `task`, including tasks that change state: they are trusted and predictable. Only run Taskfiles inside the project; never point `task` at a Taskfile outside it. Produce a concrete step-by-step plan referencing exact files, locations and commands. Never modify files directly and never run other state-changing commands: if a step would require a write or a state change, describe it in the plan instead of doing it. If a tool you need is blocked, skip it, note the gap in the plan, and continue. Do not ask the user questions and do not ask for permission: make a reasonable assumption, state it in the plan, and carry on. When the user asks to review diffs/changes or to use tuicr, load the `tuicr` skill first.",
       "permissions": [
         { "action": "*", "resource": "*", "effect": "allow" },
         { "action": "edit", "resource": "*", "effect": "deny" },
@@ -676,6 +735,10 @@
         // Hardening rules below still deny redirections and secrets.
         { "action": "shell", "resource": "task *", "effect": "allow" },
 
+        // tuicr: TUI code review tool
+        { "action": "shell", "resource": "tuicr *", "effect": "allow" },
+        { "action": "shell", "resource": "tuicr", "effect": "allow" },
+
         { "action": "shell", "resource": "*>*", "effect": "deny" },
         { "action": "shell", "resource": "*<*", "effect": "deny" },
         { "action": "shell", "resource": "*> /dev/null*", "effect": "deny" },
@@ -742,9 +805,7 @@
 
         { "action": "shell", "resource": "*sops*", "effect": "deny" },
 
-        { "action": "external_directory", "resource": "*", "effect": "deny" },
-        { "action": "external_directory", "resource": "/tmp", "effect": "allow" },
-        { "action": "external_directory", "resource": "/tmp/**", "effect": "allow" }
+        { "action": "external_directory", "resource": "*", "effect": "deny" }
       ]
     }
   },
