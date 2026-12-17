@@ -1,0 +1,5 @@
+# Search hidden files/directories by default.
+--hidden
+
+# Do not respect ignore files (.gitignore, .ignore, etc.) by default.
+--no-ignore
