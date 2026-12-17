@@ -66,6 +66,7 @@
     apps.lazygit.enable = true;
     apps.pueue.enable = true;
     apps.opencode.enable = true;
+    apps.tuicr.enable = true;
     # apps.tmux = {
     #   enable = true;
     #   leader = "C-a";
