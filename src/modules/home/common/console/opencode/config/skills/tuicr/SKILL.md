@@ -54,7 +54,7 @@ Prefer `--repo /path/to/repo` (checkout root). `tuicr review list` with no sessi
 
 1. Confirm repo root.
 2. Launch tuicr in the appropriate scope (`-w` for uncommitted, `-r ...` for range). In this environment, run it in the user's terminal context when possible; if you cannot attach a TUI, tell the user the exact command to run.
-3. When user says comments are ready, read them:
+3. Poll for review comments before starting to work (do not guess or begin fixes before feedback arrives). Re-check until comments are present or the user confirms review is done:
    ```bash
    tuicr review comments --repo /path/to/repo --session <slug>
    ```
