@@ -6,8 +6,13 @@ includes:
     flatten: true
   build:
     taskfile: .dev/taskfiles/taskfile.build.yml
+    aliases: [ 'b' ]
+  update:
+    taskfile: .dev/taskfiles/taskfile.update.yml
+    aliases: [ 'u' ]
   lint:
     taskfile: .dev/taskfiles/taskfile.lint.yml
+    aliases: [ 'l' ]
   docker:
     taskfile: docker-services
     dir: docker-services

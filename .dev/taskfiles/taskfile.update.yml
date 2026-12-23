@@ -1,0 +1,20 @@
+version: "3"
+
+tasks:
+  default:
+    desc: "Regular update"
+    cmds:
+      - |
+         nix flake update $(nix eval --impure --raw --expr '
+         let
+           flake = import ./flake.nix;
+           inputs = builtins.attrNames flake.inputs;
+         in
+           builtins.concatStringsSep " "
+             (builtins.filter (name: name != "nixos-hardware") inputs)')
+
+all:
+  desc: "Update all inputs"
+  aliases: ["a"]
+  cmds:
+    - nix flake update
