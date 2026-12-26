@@ -7,7 +7,6 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     flake-utils.url = "flake-utils";
-
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -101,15 +100,18 @@
         default = import ./src/overlays {inherit inputs;};
       };
 
-      nixosConfigurations = builtins.mapAttrs (name: host:
-        flakeLib.mkLinuxHost (host.args // {inherit inputs name;}))
-      nixosHosts;
-      isoConfigurations = builtins.mapAttrs (name: host:
-        flakeLib.mkIsoHost (builtins.removeAttrs host.args ["iso"]
-          // {inherit inputs name;}))
-      isoHosts;
-      darwinConfigurations = builtins.mapAttrs (name: host:
-        flakeLib.mkDarwinHost (host.args // {inherit inputs name;}))
-      darwinHosts;
+      nixosConfigurations =
+        builtins.mapAttrs (name: host:
+          flakeLib.mkLinuxHost (host.args // {inherit inputs name;}))
+        nixosHosts;
+      isoConfigurations =
+        builtins.mapAttrs (name: host:
+          flakeLib.mkIsoHost (builtins.removeAttrs host.args ["iso"]
+            // {inherit inputs name;}))
+        isoHosts;
+      darwinConfigurations =
+        builtins.mapAttrs (name: host:
+          flakeLib.mkDarwinHost (host.args // {inherit inputs name;}))
+        darwinHosts;
     };
 }
