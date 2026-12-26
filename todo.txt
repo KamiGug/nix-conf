@@ -1,5 +1,4 @@
 migrate to tnix
-change switch to commit on successful build and name it by host generation
 add install task that takes in hostname, if passed generate hardware config; in either case lefthook install
 rewrite task file:
     - lint (nix fmt, statix, deadnix)
@@ -11,16 +10,6 @@ rewrite task file:
     - perm-fix
     - todos
 
-SOPS for:
-    - ssh (hm)
-    - sshd (nixos)
-    - app services (nixos)
-    - nfs pass(?) (nixos)
-Upgrade from click ops to secret management
-
-Kakoune + a lot of tooling around
-
-arbitrary DE choice with autologin (?)
 add file browser/manager/explorer to niri (pkg and a shortcut)
 
 add nfs server + client
@@ -38,15 +27,8 @@ write scripts:
 
 
 move gameify to an hm module
-ssh module
-sshd module
 EmulationStation DE
 trim system wide plasma
-add plasma hm config
-migrate tmux to templating rather than inline
-migrate lazygit to templating rather than inline
-templating for git and ssh
-diff tool and git pager
 
 add automatic pkg adding
 
@@ -67,7 +49,6 @@ homelab (plans/homelab.md): steps 0-5 implemented, images build, module evals
 [homelab] optional: add services/wiki/service/oidc_client_secret and pass it as oidc.clientSecretSopsName
 [homelab] secret container aliases now map db_password to the env-var basename; verify wrapper exports them at runtime
 [homelab] authentik secrets are installed owner/group 1000 mode 0400; verify /run/secrets parent dirs stay traversable for uid 1000
-[homelab] wire myLib.services.mkEnv into the chosen host (kkbook/kkserv/kknas) behind an enable option with domain, protocol, root, networks and postfix
 [homelab] add host aliases (git/file/auth/office/vpn/wiki) or decide to use service fullNames as DNS names
 [homelab] open firewall ports for nginx 80/443 and any non-proxied services (wiki 3001, netbird 8080/8081/3478 udp) on the service host
 [homelab] verify each container starts with dummy secret files and the wrapper exports basenames to env before exec
@@ -79,7 +60,6 @@ homelab (plans/homelab.md): steps 0-5 implemented, images build, module evals
 [homelab] add nginx TLS (cert/key from /etc/nginx/tls), HTTP/2, HSTS and websocket upgrade handling; test nginx -t for https
 [homelab] add nginx resolver/upstream re-resolution so recreated containers do not require an nginx restart
 [homelab] verify wiki LocalSettings.php, setup.sh admin password flow and OIDC redirect URI
-[homelab] per-secret owner/group/mode is now supported (used by authentik); use it for any future non-root image
 [homelab] add netbird preset/Dockerfile/config template after confirming the combined-server image and NB_* overrides
 [homelab] add euroOffice preset/Dockerfile/templates after confirming the image ref and JWT secret handling
 [homelab] retire docker-services/ only after kkbook/kkserv parity and explicit diff confirmation
@@ -87,4 +67,5 @@ homelab (plans/homelab.md): steps 0-5 implemented, images build, module evals
 [homelab] remove or integrate the unused src/lib/services/mkImmutableFile.nix
 [homelab] mark homelab steps done in plans/homelab.md and plans/README.md after verification
 stylix
-helix IDE style. zellij, lazygit, yazi, zellij sending keystrokes to pane with the helix. helix opens a floating pane with lazygit (something about direnv)
+helix and kakoune IDE style. zellij, lazygit, yazi, zellij sending keystrokes to pane with the helix. helix opens a floating pane with lazygit (something about direnv)
+
