@@ -18,6 +18,18 @@ rustPlatform.buildRustPackage rec {
 
   doCheck = false;
 
+  postPatch = ''
+    substituteInPlace src/mux.rs \
+      --replace '            .spawn()
+            .map(|_| ())' \
+      '            .spawn()
+            .map(|_| ());
+
+        if *self == Multiplexer::Zellij {
+            let _ = Command::new("zellij").args(["action", "focus-previous-pane"]).spawn();
+        }'
+  '';
+
   meta = with lib; {
     description = "Non-blocking direnv integration";
     homepage = "https://github.com/Mic92/direnv-instant";
