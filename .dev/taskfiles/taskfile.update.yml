@@ -5,16 +5,32 @@ tasks:
     desc: "Regular update"
     cmds:
       - |
-         nix flake update $(nix eval --impure --raw --expr '
-         let
-           flake = import ./flake.nix;
-           inputs = builtins.attrNames flake.inputs;
-         in
-           builtins.concatStringsSep " "
-             (builtins.filter (name: name != "nixos-hardware") inputs)')
+        nix flake update $(nix eval --impure --raw --expr '
+        let
+          flake = import ./flake.nix;
+          inputs = builtins.attrNames flake.inputs;
+        in
+          builtins.concatStringsSep " "
+            (builtins.filter (name: name != "nixos-hardware") inputs)')
+      - |
+        set -euo pipefail
+        if git diff --quiet -- flake.lock; then
+          echo "→ No changes to flake.lock"
+        else
+          git commit --no-verify --only -m "chore: update flake" -- flake.lock
+          echo "→ Committed flake.lock changes"
+        fi
 
-all:
-  desc: "Update all inputs"
-  aliases: ["a"]
-  cmds:
-    - nix flake update
+  all:
+    desc: "Update all inputs"
+    aliases: ["a"]
+    cmds:
+      - nix flake update
+      - |
+        set -euo pipefail
+        if git diff --quiet -- flake.lock; then
+          echo "→ No changes to flake.lock"
+        else
+          git commit --no-verify --only -m "chore: update flake" -- flake.lock
+          echo "→ Committed flake.lock changes"
+        fi
