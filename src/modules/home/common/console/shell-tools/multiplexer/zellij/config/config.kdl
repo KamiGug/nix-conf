@@ -53,6 +53,7 @@ keybinds clear-defaults=true {
         }
         bind "Shift f" {
             ToggleFocusNoUiFullscreen
+            SwitchToMode "normal"
         }
         bind "h" {
             MoveFocus "left"
@@ -169,6 +170,7 @@ keybinds clear-defaults=true {
         }
         bind "s" {
             ToggleActiveSyncTab
+            SwitchToMode "normal"
         }
         bind "t" {
             SwitchToMode "normal"
