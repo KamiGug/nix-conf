@@ -26,7 +26,7 @@ rustPlatform.buildRustPackage rec {
             .map(|_| ());
 
         if *self == Multiplexer::Zellij {
-            let _ = Command::new("zellij").args(["action", "focus-previous-pane"]).spawn();
+            let _ = Command::new("sh").args(["-c", "sleep 0.2; zellij action focus-previous-pane"]).spawn();
         }'
   '';
 
