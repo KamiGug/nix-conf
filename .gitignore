@@ -3,3 +3,4 @@ keys/
 result-vm-*
 *.qcow*
 .direnv
+.dev_backup_test/

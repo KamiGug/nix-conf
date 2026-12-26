@@ -1,0 +1,40 @@
+version: "3"
+
+vars:
+  HOST: '{{.HOST | default ""}}'
+
+tasks:
+  default:
+    desc: "Install lefthook hooks; generate hardware config if HOST is given"
+    cmds:
+      - |
+        set -euo pipefail
+
+        HOST="{{.HOST}}"
+        if [ -z "$HOST" ] && [ -n "{{.CLI_ARGS}}" ]; then
+          HOST="{{.CLI_ARGS}}"
+        fi
+
+        if [ -n "$HOST" ]; then
+          echo "→ Generating hardware configuration for $HOST"
+          mkdir -p "src/hosts/linux/$HOST"
+          TMP="$(mktemp -d)"
+          trap 'rm -rf "$TMP"' EXIT
+          if [ "$(id -u)" -eq 0 ]; then
+            nixos-generate-config --dir "$TMP"
+          else
+            sudo nixos-generate-config --dir "$TMP"
+          fi
+          install -m 0644 "$TMP/hardware-configuration.nix" \
+            "src/hosts/linux/$HOST/hardware-configuration.nix"
+        fi
+
+        echo "→ Installing lefthook hooks"
+        lefthook install
+
+  "*":
+    desc: "Generate hardware config for a host, e.g. task install:kkbook"
+    deps:
+      - task: default
+        vars:
+          HOST: '{{index .MATCH 0}}'
