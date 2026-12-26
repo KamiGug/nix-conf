@@ -19,7 +19,7 @@ in {
       ${lib.optionalString cfg.starshipEnabled "starship init fish | source"}
 
       set -gx DIRENV_INSTANT_MUX_DELAY 1
-      nix run github:Mic92/direnv-instant -- hook fish | source
+      direnv-instant hook fish | source
 
       if command -q tmux
         alias etf="enter-tmux-session $FOREGROUND_SESSION_NAME"
