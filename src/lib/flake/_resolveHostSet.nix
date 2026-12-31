@@ -33,7 +33,12 @@ assert (builtins.isBool enableHm) || throw "enableHm must be bool"; let
     };
   };
   system = systemFromArch.${arch}.${os};
-  pkgs = nixpkgs.legacyPackages.${system};
+  localOverlay = import (lib.path.append root "src/overlays") {inherit inputs;};
+  # The `nixpkgs.overlays` module option only applies to the `pkgs` handed to
+  # modules; myLib is evaluated outside the module system, so apply the overlay
+  # explicitly to keep its package references consistent with it (e.g. the
+  # cmake-format metadata-check override must be visible to myLib.lsp too).
+  pkgs = (nixpkgs.legacyPackages.${system}).extend localOverlay;
   fs = import (lib.path.append root "src/lib/fs.nix") {inherit lib;};
   systemModules = fs.readModules {
     dir = lib.path.append root "src/modules/system";
@@ -45,7 +50,6 @@ assert (builtins.isBool enableHm) || throw "enableHm must be bool"; let
   };
   sops = import (lib.path.append root "src/modules/common");
   myLib = import (lib.path.append root "src/lib") {inherit pkgs;};
-  localOverlay = import (lib.path.append root "src/overlays") {inherit inputs;};
   myUsers = myLib.flake.readUsers {inherit inputs;} {
     dir = lib.path.append root "src/users";
   };
